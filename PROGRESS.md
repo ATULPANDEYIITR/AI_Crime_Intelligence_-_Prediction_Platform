@@ -17,7 +17,7 @@
 - The failure was isolated to import formatting. The test suite was not reported as failing.
 - Node 20 deprecation warnings identified old GitHub Action major versions; CI actions are updated to v7 / Node 24-compatible releases.
 
-### Advanced milestone implemented
+### Advanced milestone
 - [x] Added modular aggregate analytics and rolling-origin baseline evaluation.
 - [x] Compared last-observation, trailing-three-month mean, and trend-adjusted mean baselines.
 - [x] Added MAE, RMSE, WAPE and signed-bias metrics.
@@ -28,6 +28,7 @@
 - [x] Added seven-view dashboard updates for Analytics lab and Data quality.
 - [x] Added consecutive-month data validation and advanced regression tests.
 - [x] Updated documentation and CI action versions.
+- [x] Connected new analytics routes and CSV response handling to the WSGI application entry point.
 
 ### Decisions
 - Keep scope to aggregate spatiotemporal analytics and non-punitive service planning.
@@ -38,10 +39,10 @@
 - Demographic fairness is not assessed because the dataset has no demographic strata.
 - Do not change repository visibility, license, or add paid services.
 
-### Pending
-- [ ] Verify the advanced GitHub Actions run after this commit.
-- [ ] If CI exposes further failures, fix and rerun before marking tests complete.
-- [ ] Verify container runtime and browser behavior in an environment with Docker and a browser.
+### Verification pending
+- [ ] Confirm the latest GitHub Actions lint/test and container jobs pass after the API integration fix.
+- [ ] If CI exposes further failures, fix and rerun before marking checks complete.
+- [ ] Verify browser behavior in a real browser.
 - [ ] Fresh clone from this execution environment remains blocked by DNS/network restrictions.
 - [ ] Create backup-before-agent tag if tag-ref creation becomes available.
 - [ ] Complete authentication, authorization, audit, monitoring, privacy, data governance, and independent validation before operational use.

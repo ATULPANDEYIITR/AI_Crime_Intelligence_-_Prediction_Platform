@@ -9,6 +9,7 @@ import os
 import re
 from collections import defaultdict
 from datetime import datetime
+from io import StringIO
 from pathlib import Path
 from statistics import mean
 from urllib.parse import parse_qs
@@ -83,6 +84,9 @@ def load_data(path: str | Path = DATA_PATH) -> list[dict]:
             records.append({"month": month, "zone_id": zone_id, "zone_name": zone_name,
                             "incidents": incidents, "area_sq_km": area, "population_1000": population})
     months = sorted({row["month"] for row in records})
+    serials = [int(value[:4]) * 12 + int(value[5:]) for value in months]
+    if any(right - left != 1 for left, right in zip(serials, serials[1:])):
+        raise DatasetError("Monthly observations must be consecutive with no gaps.")
     if len(months) < 6 or not records or len(records) != len(months) * len(metadata):
         raise DatasetError("Dataset must contain at least six complete monthly periods for every zone.")
     return sorted(records, key=lambda row: (row["month"], row["zone_id"]))
@@ -174,6 +178,52 @@ def build_resource_plan(records: list[dict], units: int = 20) -> dict:
     ], "guardrail": "Scenario aid only. Review community needs, equity, local context, and service capacity before action."}
 
 
+def csv_response(start_response, filename: str, content: str) -> list[bytes]:
+    body = ("\ufeff" + content).encode("utf-8")
+    headers = SECURITY_HEADERS + [
+        ("Content-Type", "text/csv; charset=utf-8"),
+        ("Content-Length", str(len(body))),
+        ("Content-Disposition", f'attachment; filename="{filename}"'),
+        ("Cache-Control", "no-store"),
+    ]
+    start_response("200 OK", headers)
+    return [body]
+
+
+def safe_csv_cell(value):
+    """Neutralize spreadsheet formula prefixes in externally supplied text."""
+    if isinstance(value, str) and value.lstrip().startswith(("=", "+", "-", "@")):
+        return "'" + value
+    return value
+
+
+def build_csv_export(records: list[dict], report: str, horizon: int = 3) -> str:
+    output = StringIO(newline="")
+    writer = csv.writer(output)
+    if report == "monthly":
+        data = build_analytics_summary(records)["series"]
+        writer.writerow(["month", "incident_count", "month_over_month_change_pct", "rolling_3_month_average"])
+        for row in data:
+            writer.writerow([row["month"], row["incidents"], row["month_over_month_change_pct"],
+                             row["rolling_3_month_average"]])
+    elif report == "zones":
+        writer.writerow(["zone_id", "zone_name", "recent_3_month_count", "recent_monthly_average",
+                         "change_pct", "rate_per_1000", "relative_index", "priority", "trend"])
+        for row in build_hotspots(records):
+            writer.writerow([safe_csv_cell(row["zone_id"]), safe_csv_cell(row["zone_name"]),
+                             row["recent_3_months"], row["recent_monthly_average"], row["change_pct"],
+                             row["rate_per_1000"], row["risk_index"], row["priority"], row["trend"]])
+    elif report == "forecast":
+        forecast = build_advanced_forecast(records, horizon=horizon)
+        writer.writerow(["month", "selected_method", "expected_aggregate_count", "lower_planning_bound",
+                         "upper_planning_bound"])
+        for row in forecast["forecasts"]:
+            writer.writerow([row["month"], forecast["selected_method"], row["expected"], row["lower"], row["upper"]])
+    else:
+        raise InputError("report must be monthly, zones, or forecast.")
+    return output.getvalue()
+
+
 def json_response(start_response, status: str, payload: dict) -> list[bytes]:
     body = json.dumps(payload, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     headers = SECURITY_HEADERS + [("Content-Type", "application/json; charset=utf-8"),
@@ -205,7 +255,33 @@ def create_app(records: list[dict] | None = None):
                 limit = parse_integer(query, "limit", 20, 1, 50)
                 result = {"hotspots": build_hotspots(observations)[:limit]}
             elif path == "/api/forecast":
-                result = build_forecast(observations, parse_integer(query, "horizon", 3, 1, 6))
+                method_values = query.get("method", ["auto"])
+                if len(method_values) != 1 or method_values[0] not in ("auto", *MODEL_METHODS):
+                    raise InputError("method must be auto or a supported baseline method.")
+                result = build_advanced_forecast(
+                    observations,
+                    parse_integer(query, "horizon", 3, 1, 6),
+                    method_values[0],
+                )
+            elif path == "/api/analytics":
+                result = build_analytics_summary(observations)
+            elif path == "/api/model-evaluation":
+                result = build_model_evaluation(observations)
+            elif path == "/api/quality":
+                result = build_quality_report(observations)
+            elif path == "/api/export.csv":
+                report_values = query.get("report", ["monthly"])
+                if len(report_values) != 1:
+                    raise InputError("report must be supplied exactly once.")
+                horizon = parse_integer(query, "horizon", 3, 1, 6)
+                report = report_values[0]
+                if report not in ("monthly", "zones", "forecast"):
+                    raise InputError("report must be monthly, zones, or forecast.")
+                return csv_response(
+                    start_response,
+                    f"crime-intelligence-{report}.csv",
+                    build_csv_export(observations, report, horizon),
+                )
             elif path == "/api/resource-plan":
                 result = build_resource_plan(observations, parse_integer(query, "units", 20, 1, 500))
             elif path.startswith("/api/"):
@@ -221,7 +297,7 @@ def create_app(records: list[dict] | None = None):
                 start_response("200 OK", headers)
                 return [body]
             return json_response(start_response, "200 OK", result)
-        except InputError as exc:
+        except (InputError, ValueError) as exc:
             return json_response(start_response, "400 Bad Request", {"error": str(exc)})
         except Exception:
             LOG.exception("Unhandled request for %s", path)
