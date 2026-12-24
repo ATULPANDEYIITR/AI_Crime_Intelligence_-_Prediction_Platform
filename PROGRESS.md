@@ -12,23 +12,23 @@
 - Original commit preserved on backup-before-agent. The available connector supports branch creation but not tag-ref creation, so the requested backup tag could not be created.
 - Initial local git clone was blocked because this execution environment could not resolve github.com. Repository writes use the connected GitHub Git Data API.
 
-### Previous CI findings
-- Workflow run 51501764684: Docker image build passed. Lint and test job failed at Ruff import-order check in tests/test_app.py; unit tests were skipped in that run.
-- The failure was isolated to import formatting. The test suite was not reported as failing.
-- Node 20 deprecation warnings identified old GitHub Action major versions; CI actions are updated to v7 / Node 24-compatible releases.
-
-### Advanced milestone
-- [x] Added modular aggregate analytics and rolling-origin baseline evaluation.
+### Advanced product milestone
+- [x] Added modular aggregate analytics and expanding-window one-step baseline evaluation.
 - [x] Compared last-observation, trailing-three-month mean, and trend-adjusted mean baselines.
-- [x] Added MAE, RMSE, WAPE and signed-bias metrics.
-- [x] Added auto-selection by lowest WAPE and error-informed planning ranges.
-- [x] Added rolling-three/six-month summaries, latest population-normalized rate and top-three concentration.
-- [x] Added data-quality reporting and explicit demographic fairness status of not assessed.
-- [x] Added monthly, zone and forecast CSV export with formula-prefix neutralization.
-- [x] Added seven-view dashboard updates for Analytics lab and Data quality.
-- [x] Added consecutive-month data validation and advanced regression tests.
-- [x] Updated documentation and CI action versions.
-- [x] Connected new analytics routes and CSV response handling to the WSGI application entry point.
+- [x] Added MAE, RMSE, WAPE and signed-bias metrics with WAPE-based model selection.
+- [x] Added error-informed planning ranges, rolling indicators, normalized rates and concentration summaries.
+- [x] Added data-quality reporting with explicit demographic fairness status of not assessed.
+- [x] Added monthly, zone and forecast CSV exports with spreadsheet-formula prefix neutralization.
+- [x] Added Analytics lab and Data quality dashboard views.
+- [x] Connected the advanced API routes and export response handling.
+- [x] Added consecutive-month validation, exact header-count validation, invalid-calendar-month errors, and short-history forecast fallback.
+- [x] Added regression tests for repeated headers, invalid calendar months, short-history fallback, model evaluation and exports.
+
+### CI findings and fixes
+- Workflow run 51503314464: Docker image build passed. Lint/test job failed before unit tests due two Ruff RUF007 findings recommending itertools.pairwise for adjacent-month iteration.
+- Replaced both adjacent-month zip patterns with itertools.pairwise; no lint rule was weakened or disabled.
+- Previous import-order Ruff finding was already corrected.
+- CI workflow uses v7 actions and Node 24.
 
 ### Decisions
 - Keep scope to aggregate spatiotemporal analytics and non-punitive service planning.
@@ -40,8 +40,7 @@
 - Do not change repository visibility, license, or add paid services.
 
 ### Verification pending
-- [ ] Confirm the latest GitHub Actions lint/test and container jobs pass after the API integration fix.
-- [ ] If CI exposes further failures, fix and rerun before marking checks complete.
+- [ ] Confirm latest GitHub Actions lint/test and container jobs pass after the RUF007 and data-validation fixes.
 - [ ] Verify browser behavior in a real browser.
 - [ ] Fresh clone from this execution environment remains blocked by DNS/network restrictions.
 - [ ] Create backup-before-agent tag if tag-ref creation becomes available.

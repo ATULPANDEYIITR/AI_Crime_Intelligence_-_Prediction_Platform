@@ -10,6 +10,7 @@ import re
 from collections import defaultdict
 from datetime import datetime
 from io import StringIO
+from itertools import pairwise
 from pathlib import Path
 from statistics import mean
 from urllib.parse import parse_qs
@@ -53,8 +54,8 @@ def load_data(path: str | Path = DATA_PATH) -> list[dict]:
     records, seen, metadata = [], set(), {}
     with source.open("r", encoding="utf-8-sig", newline="") as handle:
         reader = csv.DictReader(handle)
-        columns = set(reader.fieldnames or [])
-        if columns != FIELDS:
+        headers = reader.fieldnames or []
+        if len(headers) != len(FIELDS) or set(headers) != FIELDS:
             raise DatasetError("CSV columns must exactly match the approved aggregate schema.")
         for line, row in enumerate(reader, 2):
             if None in row or any(value is None for value in row.values()):
@@ -62,7 +63,10 @@ def load_data(path: str | Path = DATA_PATH) -> list[dict]:
             month, zone_id, zone_name = row["month"].strip(), row["zone_id"].strip(), row["zone_name"].strip()
             if not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", month) or not zone_id or not zone_name:
                 raise DatasetError(f"Line {line}: invalid month or missing zone metadata.")
-            datetime.strptime(month, "%Y-%m")
+            try:
+                datetime.strptime(month, "%Y-%m")
+            except ValueError as exc:
+                raise DatasetError(f"Line {line}: month is not a valid calendar month.") from exc
             try:
                 incidents = int(row["incidents"])
                 area = float(row["area_sq_km"])
@@ -85,7 +89,7 @@ def load_data(path: str | Path = DATA_PATH) -> list[dict]:
                             "incidents": incidents, "area_sq_km": area, "population_1000": population})
     months = sorted({row["month"] for row in records})
     serials = [int(value[:4]) * 12 + int(value[5:]) for value in months]
-    if any(right - left != 1 for left, right in zip(serials, serials[1:])):
+    if any(right - left != 1 for left, right in pairwise(serials)):
         raise DatasetError("Monthly observations must be consecutive with no gaps.")
     if len(months) < 6 or not records or len(records) != len(months) * len(metadata):
         raise DatasetError("Dataset must contain at least six complete monthly periods for every zone.")

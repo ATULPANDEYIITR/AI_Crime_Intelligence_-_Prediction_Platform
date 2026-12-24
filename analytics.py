@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import math
 from collections import defaultdict
+from itertools import pairwise
 from statistics import mean, pstdev
 
 MODEL_METHODS = ("last_observation", "trailing_3_month_mean", "trend_adjusted_mean")
@@ -94,7 +95,10 @@ def build_advanced_forecast(records: list[dict], horizon: int = 3, method: str =
     previous = mean(history[-6:-3])
     trend_step = (recent - previous) / 3.0
     last_value = history[-1]
-    validation_errors = evaluation["methods"][selected]["historical_absolute_errors"]
+    validation_errors = (
+        evaluation["methods"][selected]["historical_absolute_errors"]
+        if evaluation["available"] else []
+    )
     if validation_errors:
         ordered = sorted(validation_errors)
         q_index = max(0, min(len(ordered) - 1, math.ceil(0.80 * len(ordered)) - 1))
@@ -199,7 +203,7 @@ def build_quality_report(records: list[dict]) -> dict:
     expected = len(months) * len(zones)
     unique_pairs = {(row["month"], row["zone_id"]) for row in records}
     gaps = []
-    for previous, current in zip(months, months[1:]):
+    for previous, current in pairwise(months):
         prev_serial = int(previous[:4]) * 12 + int(previous[5:])
         curr_serial = int(current[:4]) * 12 + int(current[5:])
         if curr_serial - prev_serial != 1:

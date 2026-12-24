@@ -57,6 +57,28 @@ class AnalyticsTests(unittest.TestCase):
             with self.assertRaises(DatasetError):
                 load_data(path)
 
+    def test_duplicate_csv_headers_are_rejected(self):
+        content = (
+            "month,zone_id,zone_name,incidents,area_sq_km,population_1000,zone_name\\n"
+            "2026-01,A,Alpha,1,2,3,Duplicate\\n"
+        )
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "duplicate-headers.csv"
+            path.write_text(content, encoding="utf-8")
+            with self.assertRaises(DatasetError):
+                load_data(path)
+
+    def test_invalid_calendar_month_is_rejected(self):
+        content = (
+            "month,zone_id,zone_name,incidents,area_sq_km,population_1000\\n"
+            "0000-01,A,Alpha,1,2,3\\n"
+        )
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "invalid-month.csv"
+            path.write_text(content, encoding="utf-8")
+            with self.assertRaises(DatasetError):
+                load_data(path)
+
     def test_month_gaps_are_rejected(self):
         source = (ROOT / "data" / "demo_aggregates.csv").read_text(encoding="utf-8")
         lines = source.splitlines()

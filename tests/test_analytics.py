@@ -34,6 +34,12 @@ class AdvancedAnalyticsTests(unittest.TestCase):
         self.assertEqual(result["selected_method"], "trailing_3_month_mean")
         self.assertEqual(result["forecasts"][0]["expected"], result["forecasts"][1]["expected"])
 
+    def test_short_history_uses_variability_fallback(self):
+        short_rows = [row for row in ROWS if row["month"] <= "2026-07"]
+        result = build_advanced_forecast(short_rows, 2, "auto")
+        self.assertFalse(result["backtest_available"])
+        self.assertIn("Recent three-month", result["uncertainty_basis"])
+
     def test_forecast_rejects_unknown_method(self):
         with self.assertRaises(ValueError):
             build_advanced_forecast(ROWS, 2, "magic_model")
