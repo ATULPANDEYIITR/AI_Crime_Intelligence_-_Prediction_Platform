@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b111b">
+<meta name="description" content="Aggregate-only public safety analytics, forecasting and planning workspace.">
+<title>AI Crime Intelligence | Public Safety Analytics</title>
+<link rel="stylesheet" href="/static/styles.css"><script src="/static/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+<aside class="sidebar">
+<a class="brand" href="#overview" data-go="overview"><span class="brand-mark">CI</span><span><b>CRIME INTEL</b><small>PUBLIC SAFETY ANALYTICS</small></span></a>
+<div class="nav-label">WORKSPACE</div>
+<nav aria-label="Main navigation">
+<button class="nav active" data-view="overview" aria-current="page">▦ <span>Overview</span><i>01</i></button>
+<button class="nav" data-view="hotspots">◎ <span>Hotspot review</span><i>02</i></button>
+<button class="nav" data-view="forecast">⌁ <span>Forecast</span><i>03</i></button>
+<button class="nav" data-view="resources">▤ <span>Resource planning</span><i>04</i></button>
+<button class="nav" data-view="method">▧ <span>Model &amp; data</span><i>05</i></button>
+</nav>
+<div class="sidebar-bottom"><span class="live-dot"></span><span><b>Demo environment</b><small>Local analytics runtime</small></span><em>LIVE</em></div>
+<div class="side-foot">RESPONSIBLE DECISION SUPPORT<br>VERSION 1.0.0</div>
+</aside>
+<div class="workspace">
+<header class="topbar"><div class="crumb">WORKSPACE <b>/</b> <strong id="sectionName">Overview</strong></div><div class="top-actions"><span class="demo-pill">● SIMULATED DATA</span><span class="period"><small>LATEST PERIOD</small><b id="period">—</b></span><button id="refresh" aria-label="Refresh dashboard" title="Refresh">↻</button></div></header>
+<main id="main" class="content">
+<div id="error" class="error" role="alert" hidden></div>
+<section class="view active" data-panel="overview">
+<div class="heading"><div><div class="eyebrow">● INTELLIGENCE OVERVIEW</div><h1>See the pattern.<br><span>Plan the response.</span></h1><p>A clear view of area-level activity, emerging signals and planning priorities.</p></div><div class="decision-note"><b>✓ Decision support, not verdicts</b><small>Aggregate signals require local review.</small></div></div>
+<div class="notice"><b>i</b><span><strong>Illustrative dataset.</strong> All records are synthetic monthly zone aggregates. No person-level records, suspect profiles or live incident feeds are used.</span><em>PRIVACY-FIRST</em></div>
+<div class="metrics" id="metrics"><div class="metric loading"></div><div class="metric loading"></div><div class="metric loading"></div><div class="metric loading"></div></div>
+<div class="grid">
+<article class="panel chart-panel"><div class="panel-head"><div><small>ACTIVITY SIGNAL</small><h2>Monthly incident volume</h2><p>Aggregate count across all zones</p></div><span class="legend">● Observed</span></div><svg id="activity" viewBox="0 0 720 250" role="img" aria-label="Monthly aggregate incident trend"></svg><div class="chart-foot"><span>12-MONTH OBSERVATION WINDOW</span><b id="activityTotal">—</b></div></article>
+<article class="panel"><small>ZONE DISTRIBUTION</small><h2>Priority mix</h2><p>Relative index bands, not probability</p><div id="priority" class="priority"></div><div class="callout">Use this view to identify where more context is needed, not to make automated operational decisions.</div></article>
+</div>
+<article class="panel"><div class="panel-head wide"><div><small>AREA INTELLIGENCE</small><h2>Zone activity</h2><p>Recent aggregate volume and trend direction</p></div><div class="table-actions"><input id="search" type="search" placeholder="Find a zone" aria-label="Filter zones"><button class="link" data-go="hotspots">View all zones →</button></div></div><div class="scroll"><table><thead><tr><th>ZONE</th><th>3-MO AVG / MONTH</th><th>CHANGE</th><th>RELATIVE INDEX</th><th>PRIORITY</th></tr></thead><tbody id="zoneRows"><tr><td colspan="5">Loading…</td></tr></tbody></table></div><div class="table-foot" id="zoneCount">—</div></article>
+</section>
+<section class="view" data-panel="hotspots" hidden>
+<div class="heading"><div><div class="eyebrow">● AREA INTELLIGENCE</div><h1>Hotspot <span>review.</span></h1><p>Identify where recent aggregate activity and its direction deserve additional review.</p></div><div class="side-stat"><b id="zoneTotal">—</b><small>ANALYZED ZONES</small></div></div>
+<div class="notice"><b>i</b><span><strong>Relative signal only.</strong> Priority is calculated from recent area-level counts and short-term trend. It is not a crime probability, causal explanation or person-level score.</span><em>HUMAN REVIEW</em></div>
+<article class="panel"><div class="panel-head wide"><div><small>RANKED ZONE REGISTER</small><h2>All analyzed zones</h2><p>Sorted by relative index, then recent observed volume</p></div><label class="select">SHOW <select id="limit"><option value="7">All zones</option><option value="5">Top 5</option><option value="3">Top 3</option></select></label></div><div class="scroll"><table><thead><tr><th>RANK / ZONE</th><th>RECENT 3-MO COUNT</th><th>RATE / 1K / MO</th><th>TREND</th><th>INDEX</th><th>PRIORITY</th></tr></thead><tbody id="hotspotRows"></tbody></table></div></article>
+<div class="grid two"><article class="panel"><small>INTERPRETATION</small><h2>What the index says</h2><p>A higher index means a zone has a higher recent three-month average relative to other zones in this sample, with a smaller contribution from its recent change. It does not estimate the likelihood of a future crime.</p></article><article class="panel"><small>REVIEW CHECKLIST</small><h2>Before acting</h2><p>Check reporting changes and data completeness. Review local context, invite community input and assess equity impacts.</p></article></div>
+</section>
+<section class="view" data-panel="forecast" hidden>
+<div class="heading"><div><div class="eyebrow">● PLANNING HORIZON</div><h1>Forecast <span>the signal.</span></h1><p>A transparent baseline projection for aggregate planning, not predictive certainty.</p></div><div class="side-stat"><b>01–06</b><small>MONTH HORIZON</small></div></div>
+<div class="notice"><b>i</b><span><strong>Baseline method.</strong> The projection extends the latest three-month average using the difference from the preceding three-month average. Ranges are illustrative planning buffers, not calibrated confidence intervals.</span><em>EXPLAINABLE</em></div>
+<article class="panel"><div class="panel-head wide"><div><small>AGGREGATE PROJECTION</small><h2>Expected monthly volume</h2><p id="forecastBasis">Based on the latest completed period</p></div><label class="select">HORIZON <select id="horizon"><option value="3">3 months</option><option value="1">1 month</option><option value="6">6 months</option></select></label></div><svg id="forecastChart" viewBox="0 0 720 270" role="img" aria-label="Projected aggregate incident volume"></svg><div id="forecastSummary" class="forecast-summary"></div><small id="forecastMethod" class="footnote"></small></article>
+</section>
+<section class="view" data-panel="resources" hidden>
+<div class="heading"><div><div class="eyebrow">● CAPACITY WORKSPACE</div><h1>Plan the <span>support.</span></h1><p>Explore an illustrative allocation of service-planning units across zones.</p></div><div class="side-stat"><b>01–500</b><small>PLANNING UNITS</small></div></div>
+<div class="notice"><b>i</b><span><strong>Allocation is not deployment.</strong> This proportional scenario is a starting point for discussion. It does not direct patrols, enforcement or individual interventions.</span><em>SCENARIO ONLY</em></div>
+<div class="resource-grid"><article class="panel"><small>SCENARIO INPUT</small><h2>Set planning capacity</h2><p>Choose the number of generic support-planning units to distribute.</p><label for="units">TOTAL SUPPORT UNITS</label><input id="units" type="number" min="1" max="500" value="20"><input id="unitRange" type="range" min="1" max="500" value="20" aria-label="Adjust support units"><div class="range-labels"><span>1 UNIT</span><span>500 UNITS</span></div><p class="callout">Largest-remainder rounding ensures the allocated units always equal your input.</p><button id="recalculate" class="primary">Recalculate scenario →</button></article><article class="panel"><div class="panel-head wide"><div><small>ILLUSTRATIVE DISTRIBUTION</small><h2>Support allocation</h2><p id="allocationSubtitle">20 units across 7 zones</p></div><em class="scenario">NOT A DEPLOYMENT ORDER</em></div><div id="allocations" class="allocations"></div><div class="total"><span>TOTAL ALLOCATED</span><b id="allocationTotal">—</b></div></article></div>
+</section>
+<section class="view" data-panel="method" hidden>
+<div class="heading"><div><div class="eyebrow">● TRANSPARENCY &amp; GOVERNANCE</div><h1>Model &amp; <span>data notes.</span></h1><p>Understand what is measured, how signals are calculated and where this tool must not be used.</p></div><div class="side-stat"><b>v1.0.0</b><small>MODEL NOTES</small></div></div>
+<div class="method-grid">
+<article class="panel"><small>01 · DATA SCOPE</small><h2>Zone-month aggregates</h2><p>84 synthetic observations across seven fictional zones and twelve completed periods. No personal records or live feeds.</p></article>
+<article class="panel"><small>02 · RELATIVE INDEX</small><h2>Volume + trend</h2><p>0–100 index combines 70% recent-volume normalization with 30% trend signal clipped to ±50%. It is not a probability.</p></article>
+<article class="panel"><small>03 · FORECAST</small><h2>Transparent baseline</h2><p>Latest three-month average plus the recent-versus-prior average trend. Bounds are heuristic planning buffers, not calibrated intervals.</p></article>
+<article class="panel"><small>04 · RESOURCE SCENARIO</small><h2>Proportional allocation</h2><p>Generic planning units are apportioned by recent aggregate counts. The result is not an operational deployment instruction.</p></article>
+</div>
+<article class="panel"><small>MANDATORY GUARDRAILS</small><h2>Appropriate use and prohibited use</h2><div class="grid two"><div><h3 class="good">✓ Appropriate for</h3><p>Exploring synthetic area-level trends, data-quality review, teaching transparent forecasting, and discussing non-punitive community support.</p></div><div><h3 class="bad">× Not appropriate for</h3><p>Predicting individual criminality, suspect scoring, profiling, surveillance targeting, discriminatory decisions or automated enforcement.</p></div></div></article>
+</section>
+<footer><b>CI</b><span>AI CRIME INTELLIGENCE <small>Responsible public-safety analytics</small></span><em>SYNTHETIC DATA · LOCAL DEMO · v1.0.0</em></footer>
+</main>
+</div>
+</div>
+<div id="live" class="sr" aria-live="polite"></div>
+</body>
+</html>

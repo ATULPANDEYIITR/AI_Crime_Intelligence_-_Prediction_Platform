@@ -1,0 +1,85 @@
+month,zone_id,zone_name,incidents,area_sq_km,population_1000
+2025-12,CEN,Central,44,8.4,42.0
+2026-01,CEN,Central,48,8.4,42.0
+2026-02,CEN,Central,46,8.4,42.0
+2026-03,CEN,Central,51,8.4,42.0
+2026-04,CEN,Central,54,8.4,42.0
+2026-05,CEN,Central,53,8.4,42.0
+2026-06,CEN,Central,57,8.4,42.0
+2026-07,CEN,Central,59,8.4,42.0
+2026-08,CEN,Central,58,8.4,42.0
+2026-09,CEN,Central,62,8.4,42.0
+2026-10,CEN,Central,65,8.4,42.0
+2026-11,CEN,Central,63,8.4,42.0
+2025-12,NOR,Northgate,31,11.2,36.0
+2026-01,NOR,Northgate,33,11.2,36.0
+2026-02,NOR,Northgate,35,11.2,36.0
+2026-03,NOR,Northgate,34,11.2,36.0
+2026-04,NOR,Northgate,38,11.2,36.0
+2026-05,NOR,Northgate,39,11.2,36.0
+2026-06,NOR,Northgate,42,11.2,36.0
+2026-07,NOR,Northgate,43,11.2,36.0
+2026-08,NOR,Northgate,46,11.2,36.0
+2026-09,NOR,Northgate,47,11.2,36.0
+2026-10,NOR,Northgate,50,11.2,36.0
+2026-11,NOR,Northgate,54,11.2,36.0
+2025-12,RIV,Riverside,24,6.8,28.0
+2026-01,RIV,Riverside,22,6.8,28.0
+2026-02,RIV,Riverside,25,6.8,28.0
+2026-03,RIV,Riverside,26,6.8,28.0
+2026-04,RIV,Riverside,24,6.8,28.0
+2026-05,RIV,Riverside,23,6.8,28.0
+2026-06,RIV,Riverside,27,6.8,28.0
+2026-07,RIV,Riverside,29,6.8,28.0
+2026-08,RIV,Riverside,31,6.8,28.0
+2026-09,RIV,Riverside,30,6.8,28.0
+2026-10,RIV,Riverside,32,6.8,28.0
+2026-11,RIV,Riverside,34,6.8,28.0
+2025-12,EAS,East Market,39,7.6,39.0
+2026-01,EAS,East Market,37,7.6,39.0
+2026-02,EAS,East Market,36,7.6,39.0
+2026-03,EAS,East Market,40,7.6,39.0
+2026-04,EAS,East Market,38,7.6,39.0
+2026-05,EAS,East Market,41,7.6,39.0
+2026-06,EAS,East Market,39,7.6,39.0
+2026-07,EAS,East Market,36,7.6,39.0
+2026-08,EAS,East Market,35,7.6,39.0
+2026-09,EAS,East Market,34,7.6,39.0
+2026-10,EAS,East Market,32,7.6,39.0
+2026-11,EAS,East Market,31,7.6,39.0
+2025-12,WES,West Park,18,13.1,31.0
+2026-01,WES,West Park,19,13.1,31.0
+2026-02,WES,West Park,17,13.1,31.0
+2026-03,WES,West Park,20,13.1,31.0
+2026-04,WES,West Park,21,13.1,31.0
+2026-05,WES,West Park,22,13.1,31.0
+2026-06,WES,West Park,23,13.1,31.0
+2026-07,WES,West Park,25,13.1,31.0
+2026-08,WES,West Park,24,13.1,31.0
+2026-09,WES,West Park,26,13.1,31.0
+2026-10,WES,West Park,27,13.1,31.0
+2026-11,WES,West Park,28,13.1,31.0
+2025-12,SOU,South Ridge,27,10.5,35.0
+2026-01,SOU,South Ridge,28,10.5,35.0
+2026-02,SOU,South Ridge,26,10.5,35.0
+2026-03,SOU,South Ridge,29,10.5,35.0
+2026-04,SOU,South Ridge,30,10.5,35.0
+2026-05,SOU,South Ridge,31,10.5,35.0
+2026-06,SOU,South Ridge,29,10.5,35.0
+2026-07,SOU,South Ridge,31,10.5,35.0
+2026-08,SOU,South Ridge,33,10.5,35.0
+2026-09,SOU,South Ridge,32,10.5,35.0
+2026-10,SOU,South Ridge,34,10.5,35.0
+2026-11,SOU,South Ridge,33,10.5,35.0
+2025-12,IND,Industrial Quarter,35,14.7,24.0
+2026-01,IND,Industrial Quarter,36,14.7,24.0
+2026-02,IND,Industrial Quarter,38,14.7,24.0
+2026-03,IND,Industrial Quarter,39,14.7,24.0
+2026-04,IND,Industrial Quarter,40,14.7,24.0
+2026-05,IND,Industrial Quarter,42,14.7,24.0
+2026-06,IND,Industrial Quarter,41,14.7,24.0
+2026-07,IND,Industrial Quarter,44,14.7,24.0
+2026-08,IND,Industrial Quarter,46,14.7,24.0
+2026-09,IND,Industrial Quarter,47,14.7,24.0
+2026-10,IND,Industrial Quarter,49,14.7,24.0
+2026-11,IND,Industrial Quarter,51,14.7,24.0
