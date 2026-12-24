@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Lint and test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install lint tooling
+        run: python -m pip install --disable-pip-version-check "ruff>=0.9,<1"
+      - name: Lint Python
+        run: ruff check .
+      - name: Run unit and API tests
+        run: python -m unittest discover -v
+      - name: Compile Python modules
+        run: python -m compileall -q app.py tests
+      - name: Check browser JavaScript syntax
+        run: node --check static/app.js
+
+  container-build:
+    name: Build container image
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Build image
+        run: docker build --pull --tag ai-crime-intelligence:ci .
