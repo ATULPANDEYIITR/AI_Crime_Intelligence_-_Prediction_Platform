@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased — Advanced analytics workbench
+
+### Added
+- Expanding-window one-month-ahead evaluation for three transparent forecast baselines.
+- MAE, RMSE, WAPE and signed-bias reporting with automatic WAPE-based baseline selection.
+- Historical-error-based planning ranges, clearly distinguished from calibrated prediction intervals.
+- Rolling three- and six-month analytics, population-normalized rates, and top-three concentration.
+- Data-quality dashboard with completeness, monthly continuity, denominator and fairness status.
+- Monthly, zone-summary, and forecast CSV exports with spreadsheet-formula injection mitigation.
+- Regression tests for evaluation, export, data continuity and advanced API routes.
+
+### Improved
+- Data loading now rejects gaps in monthly periods.
+- CI workflow actions updated to current Node 24-compatible major versions.
+- Python test imports corrected after the first remote Ruff run identified an import-order error.
+
 ## 1.0.0 — 2026-12-24
 
 ### Added

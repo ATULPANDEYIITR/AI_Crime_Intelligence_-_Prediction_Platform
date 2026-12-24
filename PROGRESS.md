@@ -2,7 +2,7 @@
 
 ## Status — 2026-12-24
 
-### Baseline and access
+### Repository baseline and access
 - Repository: ATULPANDEYIITR/AI_Crime_Intelligence_-_Prediction_Platform
 - Default branch: main
 - Original head: 5e10513ac057e2fbca57ab44b5e60519b562c962 (Initial commit)
@@ -10,33 +10,39 @@
 - Connected GitHub account has admin, maintain, and push permissions.
 - Branch metadata reported main as unprotected. Branch-protection detail returned 403 through the integration, so ruleset details could not be fully inspected.
 - Original commit preserved on backup-before-agent. The available connector supports branch creation but not tag-ref creation, so the requested backup tag could not be created.
-- Local git clone was blocked because this environment could not resolve github.com. Repository writes use the connected GitHub Git Data API.
+- Initial local git clone was blocked because this execution environment could not resolve github.com. Repository writes use the connected GitHub Git Data API.
 
-### Completed
-- [x] Verified repository identity and push permission.
-- [x] Read original README, initial tree, branch metadata, commit history, issues, pull requests, and Actions run list.
-- [x] Created backup-before-agent from the original main head.
-- [x] Added aggregate-only analytics, validated synthetic sample data, forecast, and resource planning.
-- [x] Added responsive dashboard views and a read-only JSON API.
-- [x] Added API input validation, browser security headers, tests, CI workflow, Docker packaging, and governance documentation.
-- [x] Added README, PLAN, CHANGELOG, SECURITY, CONTRIBUTING, architecture, model card, data dictionary, .env.example, and ignore files.
-- [x] Pushed feature commit c725fe71230b6111341594c5ca0b6b6a99caab3 to main.
-- [x] Pushed delivery commit 2d15a8cf10296575648a2cf43cad78318c26bbae to main using a fast-forward update.
-- [x] Confirmed the remote main head and all expected root files through GitHub.
-- [x] GitHub Actions run 51501666442 was created for the delivery commit; Lint and test and Build container image jobs were both queued at last check.
+### Previous CI findings
+- Workflow run 51501764684: Docker image build passed. Lint and test job failed at Ruff import-order check in tests/test_app.py; unit tests were skipped in that run.
+- The failure was isolated to import formatting. The test suite was not reported as failing.
+- Node 20 deprecation warnings identified old GitHub Action major versions; CI actions are updated to v7 / Node 24-compatible releases.
+
+### Advanced milestone implemented
+- [x] Added modular aggregate analytics and rolling-origin baseline evaluation.
+- [x] Compared last-observation, trailing-three-month mean, and trend-adjusted mean baselines.
+- [x] Added MAE, RMSE, WAPE and signed-bias metrics.
+- [x] Added auto-selection by lowest WAPE and error-informed planning ranges.
+- [x] Added rolling-three/six-month summaries, latest population-normalized rate and top-three concentration.
+- [x] Added data-quality reporting and explicit demographic fairness status of not assessed.
+- [x] Added monthly, zone and forecast CSV export with formula-prefix neutralization.
+- [x] Added seven-view dashboard updates for Analytics lab and Data quality.
+- [x] Added consecutive-month data validation and advanced regression tests.
+- [x] Updated documentation and CI action versions.
 
 ### Decisions
-- Keep the repository scope: spatiotemporal analysis, relative area-level signals, forecast, and resource planning.
+- Keep scope to aggregate spatiotemporal analytics and non-punitive service planning.
 - Use synthetic monthly zone aggregates only; no personal data or real incident records are included.
-- Call the 0–100 metric a relative index, not probability or a validated prediction.
-- Use an explainable baseline forecast rather than claiming an unvalidated machine-learning model.
-- Treat resource allocation as non-punitive planning support, never as a deployment order.
-- Do not change license, repository visibility, or add paid services.
+- Treat the 0–100 index as a relative ranking aid, not probability or a validated prediction.
+- Select from transparent baselines using rolling-origin WAPE, not an unvalidated opaque ML model.
+- Treat forecast ranges as empirical planning envelopes, not calibrated intervals.
+- Demographic fairness is not assessed because the dataset has no demographic strata.
+- Do not change repository visibility, license, or add paid services.
 
-### Pending / limitations
-- [ ] Confirm GitHub Actions job conclusions. Run 51501666442 remained queued at the last poll; its checks are not yet verified.
-- [ ] Verify Docker build and runtime when a container engine and network access are available.
-- [ ] Fresh clone and local remote-source verification remain blocked by DNS/network restriction.
+### Pending
+- [ ] Verify the advanced GitHub Actions run after this commit.
+- [ ] If CI exposes further failures, fix and rerun before marking tests complete.
+- [ ] Verify container runtime and browser behavior in an environment with Docker and a browser.
+- [ ] Fresh clone from this execution environment remains blocked by DNS/network restrictions.
 - [ ] Create backup-before-agent tag if tag-ref creation becomes available.
 - [ ] Complete authentication, authorization, audit, monitoring, privacy, data governance, and independent validation before operational use.
 - [ ] No live production URL is configured or deployed.

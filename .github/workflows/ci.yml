@@ -10,22 +10,26 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   quality:
     name: Lint and test
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version: "24"
       - name: Install lint tooling
         run: python -m pip install --disable-pip-version-check "ruff>=0.9,<1"
       - name: Lint Python
@@ -33,7 +37,7 @@ jobs:
       - name: Run unit and API tests
         run: python -m unittest discover -v
       - name: Compile Python modules
-        run: python -m compileall -q app.py tests
+        run: python -m compileall -q app.py analytics.py tests
       - name: Check browser JavaScript syntax
         run: node --check static/app.js
 
@@ -42,6 +46,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Build image
         run: docker build --pull --tag ai-crime-intelligence:ci .

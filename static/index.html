@@ -19,6 +19,8 @@
 <button class="nav" data-view="forecast">⌁ <span>Forecast</span><i>03</i></button>
 <button class="nav" data-view="resources">▤ <span>Resource planning</span><i>04</i></button>
 <button class="nav" data-view="method">▧ <span>Model &amp; data</span><i>05</i></button>
+<button class="nav" data-view="analytics">⌗ <span>Analytics lab</span><i>06</i></button>
+<button class="nav" data-view="quality">✓ <span>Data quality</span><i>07</i></button>
 </nav>
 <div class="sidebar-bottom"><span class="live-dot"></span><span><b>Demo environment</b><small>Local analytics runtime</small></span><em>LIVE</em></div>
 <div class="side-foot">RESPONSIBLE DECISION SUPPORT<br>VERSION 1.0.0</div>
@@ -62,6 +64,24 @@
 <article class="panel"><small>04 · RESOURCE SCENARIO</small><h2>Proportional allocation</h2><p>Generic planning units are apportioned by recent aggregate counts. The result is not an operational deployment instruction.</p></article>
 </div>
 <article class="panel"><small>MANDATORY GUARDRAILS</small><h2>Appropriate use and prohibited use</h2><div class="grid two"><div><h3 class="good">✓ Appropriate for</h3><p>Exploring synthetic area-level trends, data-quality review, teaching transparent forecasting, and discussing non-punitive community support.</p></div><div><h3 class="bad">× Not appropriate for</h3><p>Predicting individual criminality, suspect scoring, profiling, surveillance targeting, discriminatory decisions or automated enforcement.</p></div></div></article>
+</section>
+<section class="view" data-panel="analytics" hidden>
+<div class="heading"><div><div class="eyebrow">● ADVANCED ANALYTICS</div><h1>Analytics <span>lab.</span></h1><p>Rolling indicators, normalized rates, concentration and out-of-sample model comparison.</p></div><div class="side-stat"><b>3 MODELS</b><small>ROLLING-ORIGIN TEST</small></div></div>
+<div class="notice"><b>i</b><span><strong>Evaluation, not proof.</strong> Baselines are compared using expanding-window, one-month-ahead holdouts. The sample is short and synthetic, so error scores do not establish real-world forecast performance.</span><em>TRANSPARENT</em></div>
+<div id="advancedMetrics" class="metrics"><div class="metric loading"></div><div class="metric loading"></div><div class="metric loading"></div><div class="metric loading"></div></div>
+<div class="grid">
+<article class="panel chart-panel"><div class="panel-head"><div><small>MONTHLY SERIES</small><h2>Observed aggregate volume</h2><p>Zone totals by completed month</p></div><span class="legend">● Observed</span></div><svg id="analyticsChart" viewBox="0 0 720 250" role="img" aria-label="Monthly aggregate incident counts in the analytics workspace"></svg></article>
+<article class="panel"><small>CONCENTRATION SIGNAL</small><h2>Top-three zone share</h2><div id="concentration" class="priority"></div><div class="callout">Concentration describes how the latest aggregate total is distributed across the largest three zones. It does not indicate causation or justify targeting.</div></article>
+</div>
+<article class="panel"><div class="panel-head wide"><div><small>MODEL BENCHMARK</small><h2>Rolling-origin performance</h2><p>One-month-ahead backtest using an expanding historical window</p></div><button class="link" data-export="monthly">Download monthly series ↓</button></div><div class="scroll"><table><thead><tr><th>METHOD</th><th>TEST PERIODS</th><th>MAE</th><th>RMSE</th><th>WAPE</th><th>BIAS</th></tr></thead><tbody id="modelRows"><tr><td colspan="6">Loading evaluation…</td></tr></tbody></table></div><div class="table-foot" id="modelSelected">Model selection: —</div></article>
+<article class="panel"><div class="panel-head wide"><div><small>OBSERVATION LEDGER</small><h2>Monthly trend detail</h2><p>Observed counts, month-over-month change, and rolling three-month mean</p></div><button class="link" data-export="zones">Download zone summary ↓</button></div><div class="scroll"><table><thead><tr><th>PERIOD</th><th>OBSERVED COUNT</th><th>MONTH CHANGE</th><th>ROLLING 3-MO AVG</th></tr></thead><tbody id="analyticsRows"></tbody></table></div></article>
+</section>
+<section class="view" data-panel="quality" hidden>
+<div class="heading"><div><div class="eyebrow">● DATA TRUST &amp; GOVERNANCE</div><h1>Quality <span>assurance.</span></h1><p>Inspect completeness, continuity, denominator coverage and the limits of this dataset.</p></div><div class="side-stat"><b id="qualityBadge">—</b><small>SCHEMA STATUS</small></div></div>
+<div class="notice"><b>i</b><span><strong>Data quality is not data validity.</strong> A complete, well-formed dataset may still be biased, unrepresentative, inaccurate or unsuitable. Fairness cannot be assessed from the current synthetic data.</span><em>GUARDRAILS</em></div>
+<div id="qualityMetrics" class="metrics"></div>
+<article class="panel"><div class="panel-head wide"><div><small>VALIDATION REGISTER</small><h2>Dataset checks</h2><p>Checks executed on the loaded aggregate observations</p></div><button class="link" data-export="forecast">Download forecast scenario ↓</button></div><div class="scroll"><table><thead><tr><th>CHECK</th><th>STATUS</th><th>DETAIL</th></tr></thead><tbody id="qualityChecks"></tbody></table></div></article>
+<div class="grid two"><article class="panel"><small>FAIRNESS AND REPRESENTATIVENESS</small><h2>Not measured</h2><p>The sample has no demographic or protected-group strata. A passing schema report is not a fairness assessment. Do not infer parity, causal effects or absence of harm from missing group fields.</p></article><article class="panel"><small>PROVENANCE AND OVERSIGHT</small><h2>Human review required</h2><p>Before any real-world use, verify lawful provenance, reporting practices, geography, denominators, community context, privacy, equity, retention and accountable ownership.</p></article></div>
 </section>
 <footer><b>CI</b><span>AI CRIME INTELLIGENCE <small>Responsible public-safety analytics</small></span><em>SYNTHETIC DATA · LOCAL DEMO · v1.0.0</em></footer>
 </main>

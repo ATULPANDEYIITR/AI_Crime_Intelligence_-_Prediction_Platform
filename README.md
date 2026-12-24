@@ -1,60 +1,90 @@
 # AI Crime Intelligence & Prediction Platform
 
-A privacy-first, zone-level public-safety analytics workspace for spatiotemporal trend review, transparent baseline forecasting, hotspot analysis, and non-punitive service planning.
+A privacy-first, zone-level public-safety analytics workbench for spatiotemporal trend review, transparent baseline evaluation, hotspot analysis, aggregate reporting, and non-punitive service planning.
 
-> **Important use boundary:** this repository ships with synthetic demonstration data. The platform does not identify people, predict individual criminality, create suspect scores, or make enforcement decisions. Its relative index is not a probability. Human review, local context, data-quality checks, community input, and equity assessment are required before real-world planning use.
+> **Important use boundary:** the repository ships with synthetic demonstration data. The platform does not identify people, predict individual criminality, create suspect scores, or make enforcement decisions. Relative indices are not probabilities. Forecasts and model comparisons are descriptive planning aids only. Human review, local context, data-quality checks, community input, and equity assessment are required before real-world planning use.
 
-## Features
+## Advanced capabilities
 
-- Responsive dashboard: Overview, Hotspot review, Forecast, Resource planning, and Model & data.
-- Strict zone-month aggregate CSV validation.
-- Relative hotspot index using recent area-level volume and a bounded trend signal.
-- Transparent 1–6 month baseline projection with illustrative planning ranges.
-- Proportional planning scenario with deterministic largest-remainder allocation.
-- Read-only JSON API, bounded inputs, browser security headers, and local static assets.
-- Automated tests, GitHub Actions CI, Docker image, and Compose configuration.
+- Responsive seven-view workspace: Overview, Hotspot review, Forecast, Resource planning, Model & data, Analytics lab, and Data quality.
+- Strict zone-month aggregate CSV validation with complete-panel and consecutive-month checks.
+- Transparent relative zone index using recent aggregate volume and a bounded short-term trend.
+- Three baseline forecasting methods: last observation, trailing three-month mean, and trend-adjusted mean.
+- Expanding-window, one-month-ahead historical backtesting with MAE, RMSE, weighted absolute percentage error (WAPE), and bias.
+- Automatic baseline selection by historical WAPE, with MAE tie-breaking.
+- Planning ranges based on observed rolling-origin absolute errors. These are not calibrated prediction intervals.
+- Rolling three- and six-month indicators, population-normalized rates, and top-three zone concentration.
+- Explicit dataset quality checks and an honest fairness status of not assessed.
+- Aggregate CSV exports for monthly trends, zone summaries, and forecasts, with spreadsheet-formula prefix neutralization.
+- Read-only JSON API, bounded inputs, security headers, GitHub Actions CI, and hardened Docker packaging.
 
 ## Quick start
 
-Requirements: Python 3.11 or newer. Start the local server:
+Requirements: Python 3.11 or newer.
 
     python app.py
 
 Open http://127.0.0.1:8000.
 
-Run checks:
+Run all checks:
 
     python -m unittest discover -v
-    python -m compileall -q app.py tests
+    python -m compileall -q app.py analytics.py tests
     node --check static/app.js
 
-The local development server and analytics use only the Python standard library.
+The development application and analytics use the Python standard library. Node.js is optional and only needed for the browser JavaScript syntax check.
 
 ## Dashboard workflow
 
-1. Overview: latest completed month, aggregate volume, priority distribution, and zone activity.
-2. Hotspot review: relative index, recent counts, rates, and trend direction.
-3. Forecast: choose a 1–6 month horizon and review expected aggregate counts with illustrative bounds.
-4. Resource planning: choose 1–500 generic support-planning units and explore a proportional scenario.
-5. Model & data: review dataset scope, formulas, limitations, and prohibited uses.
+1. **Overview:** latest completed month, aggregate volume, priority distribution, and zone activity.
+2. **Hotspot review:** relative index, recent counts, rates, and trend direction.
+3. **Forecast:** choose a 1–6 month horizon. The default method is selected by historical WAPE across expanding-window one-month-ahead tests.
+4. **Resource planning:** choose 1–500 generic support-planning units and explore a proportional scenario.
+5. **Model & data:** review formulas, assumptions, limitations, and prohibited uses.
+6. **Analytics lab:** compare baseline errors, rolling averages, normalized rates, and latest-period concentration.
+7. **Data quality:** inspect schema, completeness, continuity, denominator coverage, and fairness limitations.
 
 ## API
 
-All endpoints are read-only GET routes. Invalid query parameters return 400; unknown routes return 404; other methods return 405.
+All endpoints are read-only GET routes. Invalid query parameters return 400; unknown routes return 404; other HTTP methods return 405.
 
 | Endpoint | Query parameters | Purpose |
 |---|---|---|
 | /api/health | none | Runtime and dataset health |
 | /api/overview | none | Period totals, zone count, priority mix, and series |
 | /api/hotspots | limit=1..50 | Ranked aggregate zone metrics |
-| /api/forecast | horizon=1..6 | Aggregate baseline projection |
-| /api/resource-plan | units=1..500 | Planning allocation scenario |
+| /api/analytics | none | Rolling indicators, rate, concentration, and time series |
+| /api/model-evaluation | none | Expanding-window baseline comparison |
+| /api/quality | none | Data-quality and governance diagnostics |
+| /api/forecast | horizon=1..6, method=auto or baseline name | Aggregate forecast and historical error basis |
+| /api/resource-plan | units=1..500 | Non-punitive planning allocation scenario |
+| /api/export.csv | report=monthly, zones, or forecast; horizon=1..6 | Download aggregate CSV report |
+
+Supported explicit forecast methods are last_observation, trailing_3_month_mean, and trend_adjusted_mean. Use method=auto to select the lowest WAPE baseline from historical holdouts.
 
 Examples:
 
-    curl http://127.0.0.1:8000/api/overview
-    curl "http://127.0.0.1:8000/api/forecast?horizon=3"
+    curl http://127.0.0.1:8000/api/analytics
+    curl http://127.0.0.1:8000/api/model-evaluation
+    curl "http://127.0.0.1:8000/api/forecast?horizon=3&method=auto"
     curl "http://127.0.0.1:8000/api/resource-plan?units=24"
+    curl -OJ "http://127.0.0.1:8000/api/export.csv?report=monthly"
+
+## Analytics methodology
+
+### Backtest
+
+The model-evaluation routine uses an expanding historical window. It starts after six months of history and predicts one month at a time. Each candidate uses only observations available before that test month. It compares last observation, trailing three-month mean, and trend-adjusted mean.
+
+Metrics are mean absolute error (MAE), root mean squared error (RMSE), WAPE and signed bias. Automatic selection minimizes WAPE; MAE is a tie-breaker. A short synthetic time series can make these metrics unstable. They must not be represented as evidence of field accuracy.
+
+### Forecast ranges
+
+The displayed planning range uses the 80th percentile of the selected method's observed one-step absolute backtest errors, scaled by the square root of the forecast horizon. When no backtest windows are available, the latest three-month population standard deviation is used. Neither method yields a calibrated statistical prediction interval.
+
+### Rates and concentration
+
+The latest-period rate per 1,000 divides the total aggregate count by the supplied population denominator in thousands. The top-three share describes the share of the latest period total in the three highest-count zones. Both depend on valid denominators, consistent geography, reporting practice, and complete observations. Neither indicates cause or an individual-level likelihood.
 
 ## Configuration
 
@@ -66,11 +96,11 @@ Copy .env.example to .env when using Docker Compose. The local Python server rea
 | APP_PORT | 8000 | Development server port, valid range 1–65535. |
 | CRIME_DATA_PATH | data/demo_aggregates.csv | Optional path to a validated aggregate CSV. |
 
-A custom CSV must contain exactly: month, zone_id, zone_name, incidents, area_sq_km, population_1000. Month format is YYYY-MM. Counts must be non-negative; area and population must be positive and finite. Each zone must appear once per month with stable metadata. Use only documented, lawfully obtained aggregate observations. Do not add names, identifiers, addresses, narratives, or person-level fields.
+A custom CSV must contain exactly: month, zone_id, zone_name, incidents, area_sq_km, population_1000. Month format is YYYY-MM. Counts must be non-negative; area and population must be positive and finite. Every zone must appear exactly once in every consecutive month with stable metadata. Use only documented, lawfully obtained aggregate observations. Do not add names, identifiers, addresses, case narratives, or person-level fields.
 
 ## Architecture
 
-Browser assets call same-origin WSGI JSON endpoints. The Python service validates the CSV at startup and calculates aggregate summaries in memory. The demo has no database, external API, analytics SDK, or third-party browser dependency.
+The browser loads same-origin static assets and calls a Python WSGI service. app.py validates input, exposes read-only endpoints, and serves static files. analytics.py implements time-series diagnostics, baseline backtesting, forecast selection, rates, concentration, and data-quality summaries. Analytics are computed in memory from the validated CSV.
 
 See docs/ARCHITECTURE.md, docs/MODEL_CARD.md, and docs/DATA_DICTIONARY.md.
 
@@ -84,7 +114,7 @@ Copy .env.example to .env, then run:
 
 Stop with docker compose down. The container runs Gunicorn as a non-root user, drops Linux capabilities, uses a read-only root filesystem, and publishes the host port on loopback by default.
 
-Do not publish this demo as an operational public-safety system. Before operational use, complete identity/access, audit, privacy, security, model-risk, legal, and community reviews.
+Do not publish this demo as an operational public-safety system. Before operational use, complete identity/access, audit, privacy, security, model-risk, legal, community, and data-governance reviews.
 
 ## CI and tests
 
@@ -92,15 +122,16 @@ GitHub Actions runs Ruff lint, Python tests, Python compilation, JavaScript synt
 
 ## Troubleshooting
 
-- Port in use: set APP_PORT to another available port for local development.
-- Dashboard has no data: inspect /api/health and confirm the CSV path exists.
-- Dataset rejected: check exact columns, month format, duplicate zone-month keys, stable metadata, complete periods, and numeric constraints.
-- Forecast returns 400: horizon must be a whole number from 1 through 6.
-- Resource plan returns 400: units must be a whole number from 1 through 500.
-- Container unhealthy: inspect docker compose logs --tail=100 web and verify the port and data-file settings.
+- **Port in use:** set APP_PORT to another available port for local development.
+- **Dashboard has no data:** inspect /api/health and confirm the CSV path exists.
+- **Dataset rejected:** check exact columns, month format, duplicate zone-month keys, stable metadata, consecutive complete periods, and numeric constraints.
+- **Forecast returns 400:** horizon must be a whole number from 1 through 6; method must be auto or a supported baseline.
+- **Resource plan returns 400:** units must be a whole number from 1 through 500.
+- **CSV export fails:** report must be monthly, zones, or forecast.
+- **Container unhealthy:** inspect docker compose logs --tail=100 web and verify port and data-file settings.
 
 ## Responsible use
 
-The demo is read-only and aggregate-only. It must not be repurposed for suspect identification, individual risk scoring, predictive policing against people or protected groups, surveillance targeting, or automated enforcement.
+The application is aggregate-only and read-only. It must not be repurposed for suspect identification, individual risk scoring, predictive policing against people or protected groups, surveillance targeting, or automated enforcement.
 
-This is a demonstration platform, not a validated crime-prediction model and not certified for operational use. PLAN.md and PROGRESS.md record remaining prerequisites.
+This is a demonstration platform, not a validated crime-prediction model and not certified for operational use. A healthy data-quality report does not prove representativeness, lawful provenance, accuracy, fairness, or fitness for operational use.

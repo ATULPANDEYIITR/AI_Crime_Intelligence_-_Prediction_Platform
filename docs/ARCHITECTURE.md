@@ -2,40 +2,52 @@
 
 ## Overview
 
-The browser loads static HTML, CSS, and JavaScript and calls read-only JSON routes on a Python WSGI service. The service validates a zone-month CSV at startup and calculates requested aggregate analytics in memory.
+The browser loads static HTML, CSS, and JavaScript and calls read-only JSON routes on a Python WSGI service. The service validates a zone-month CSV at startup and calculates aggregate analytics in memory.
 
     Browser
       ├── /                    static/index.html
       ├── /static/styles.css   dashboard styles
       ├── /static/app.js       dashboard interactions
-      └── /api/*               JSON API
+      └── /api/*               read-only JSON and CSV API
                |
                v
           app.py WSGI
-            ├── load_data()          schema and integrity validation
-            ├── build_hotspots()     relative zone index
-            ├── build_forecast()     baseline forecast
-            └── build_resource_plan() allocation scenario
-                    |
-                    └── data/demo_aggregates.csv
+            ├── load_data()               schema and integrity validation
+            ├── build_hotspots()          relative zone summary
+            ├── build_resource_plan()     planning scenario
+            └── analytics.py
+                 ├── build_model_evaluation()
+                 ├── build_advanced_forecast()
+                 ├── build_analytics_summary()
+                 └── build_quality_report()
+                      |
+                      └── data/demo_aggregates.csv
 
 ## Runtime
 
 1. Importing app:application loads and validates the configured dataset.
-2. Startup fails when required columns, numeric values, duplicate keys, zone metadata, or period coverage are invalid.
-3. API requests calculate responses from in-memory aggregate rows.
-4. API responses are JSON and not cached; the HTML shell is revalidated.
-5. The demo contains no write API, database, external feed, analytics SDK, or browser-side third-party dependency.
+2. The loader requires exact approved columns, finite denominators, non-negative counts, unique zone-month keys, stable zone metadata, a complete zone-month panel, and consecutive monthly periods.
+3. API requests calculate responses from in-memory observations.
+4. JSON and CSV responses are marked no-store. CSV export prefixes dangerous spreadsheet formula characters in externally supplied zone labels.
+5. The application has no write API, database, external feed, analytics SDK, or browser-side third-party dependency.
 
 ## API
 
 - GET /api/health — service and sample-data status.
 - GET /api/overview — monthly totals and priority mix.
 - GET /api/hotspots?limit=1..50 — ranked zone metrics.
-- GET /api/forecast?horizon=1..6 — aggregate baseline and illustrative bounds.
+- GET /api/analytics — rolling indicators, rates, concentration and time series.
+- GET /api/model-evaluation — expanding-window baseline comparison.
+- GET /api/quality — schema, panel, period and denominator diagnostics plus fairness caveat.
+- GET /api/forecast?horizon=1..6&method=auto|... — baseline forecast with historical error basis.
 - GET /api/resource-plan?units=1..500 — deterministic allocation scenario.
+- GET /api/export.csv?report=monthly|zones|forecast — downloadable aggregate report.
 
 Invalid values return 400, unknown routes return 404, non-GET methods return 405, and unexpected errors return a generic 500.
+
+## Analytics module
+
+analytics.py contains pure functions over validated aggregate observations. Baselines are evaluated with an expanding-window one-step-ahead holdout. Automatic selection minimizes WAPE with MAE as a tie-breaker. Forecast ranges derive from historical absolute errors when available and are explicitly not calibrated prediction intervals.
 
 ## Deployment
 
@@ -43,4 +55,4 @@ Local development uses the Python standard-library WSGI server bound to loopback
 
 ## Scaling boundary
 
-This version does not include a database, ingestion pipeline, cache, tenant model, or access-control layer. Any future operational service requires approved provenance, identity and authorization, audit history, retention, monitoring, privacy review, and a new threat model.
+This version does not include a database, ingestion pipeline, cache, tenant model, or access-control layer. Any future operational service requires approved data provenance, identity and authorization, audit history, retention, monitoring, privacy review, independent evaluation, and a new threat model.

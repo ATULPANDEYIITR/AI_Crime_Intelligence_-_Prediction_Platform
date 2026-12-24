@@ -3,7 +3,16 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from app import DatasetError, InputError, build_forecast, build_hotspots, build_resource_plan, create_app, load_data
+from app import (
+    DatasetError,
+    InputError,
+    build_csv_export,
+    build_forecast,
+    build_hotspots,
+    build_resource_plan,
+    create_app,
+    load_data,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 ROWS = load_data(ROOT / "data" / "demo_aggregates.csv")
@@ -41,21 +50,41 @@ class AnalyticsTests(unittest.TestCase):
                 build_resource_plan(ROWS, value)
 
     def test_unexpected_data_columns_are_rejected(self):
-        bad = "month,zone_id,zone_name,incidents,area_sq_km,population_1000,person_name\n2026-01,A,Alpha,1,2,3,Example\n"
+        bad = "month,zone_id,zone_name,incidents,area_sq_km,population_1000,person_name\\n2026-01,A,Alpha,1,2,3,Example\\n"
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "bad.csv"
             path.write_text(bad, encoding="utf-8")
             with self.assertRaises(DatasetError):
                 load_data(path)
 
+    def test_month_gaps_are_rejected(self):
+        source = (ROOT / "data" / "demo_aggregates.csv").read_text(encoding="utf-8")
+        lines = source.splitlines()
+        without_april = [lines[0], *(line for line in lines[1:] if not line.startswith("2026-04,"))]
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "gap.csv"
+            path.write_text("\\n".join(without_april) + "\\n", encoding="utf-8")
+            with self.assertRaises(DatasetError):
+                load_data(path)
+
+    def test_csv_export_neutralizes_formula_prefixes(self):
+        records = [dict(row) for row in ROWS]
+        for row in records:
+            if row["zone_id"] == "CEN":
+                row["zone_name"] = "=HYPERLINK(\"https://invalid.example\")"
+        export = build_csv_export(records, "zones")
+        self.assertIn("'=HYPERLINK", export)
+
 
 class ApiTests(unittest.TestCase):
     def request(self, path="/api/health", method="GET", query=""):
         app = create_app(ROWS)
         result = {}
+
         def start_response(status, headers):
             result["status"] = status
             result["headers"] = dict(headers)
+
         env = {"REQUEST_METHOD": method, "PATH_INFO": path, "QUERY_STRING": query}
         body = b"".join(app(env, start_response))
         return result, body
@@ -79,6 +108,26 @@ class ApiTests(unittest.TestCase):
         response, body = self.request("/")
         self.assertEqual(response["status"], "200 OK")
         self.assertIn(b"AI Crime Intelligence", body)
+
+    def test_advanced_analytics_and_quality_routes(self):
+        for path in ("/api/analytics", "/api/model-evaluation", "/api/quality"):
+            with self.subTest(path=path):
+                response, body = self.request(path)
+                self.assertEqual(response["status"], "200 OK")
+                self.assertIsInstance(json.loads(body), dict)
+
+    def test_forecast_rejects_repeated_or_unknown_model(self):
+        for query in ("method=auto&method=trailing_3_month_mean", "method=opaque"):
+            with self.subTest(query=query):
+                response, _ = self.request("/api/forecast", query=query)
+                self.assertEqual(response["status"], "400 Bad Request")
+
+    def test_csv_export_has_download_headers(self):
+        response, body = self.request("/api/export.csv", query="report=zones")
+        self.assertEqual(response["status"], "200 OK")
+        self.assertTrue(response["headers"]["Content-Type"].startswith("text/csv"))
+        self.assertIn("attachment;", response["headers"]["Content-Disposition"])
+        self.assertIn(b"zone_id,zone_name", body)
 
 
 if __name__ == "__main__":

@@ -14,6 +14,14 @@ from statistics import mean
 from urllib.parse import parse_qs
 from wsgiref.simple_server import make_server
 
+from analytics import (
+    MODEL_METHODS,
+    build_advanced_forecast,
+    build_analytics_summary,
+    build_model_evaluation,
+    build_quality_report,
+)
+
 ROOT = Path(__file__).resolve().parent
 DATA_PATH = Path(os.getenv("CRIME_DATA_PATH") or ROOT / "data" / "demo_aggregates.csv")
 STATIC = ROOT / "static"

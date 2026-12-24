@@ -7,7 +7,7 @@ Grain: one synthetic zone per month.
 
 | Field | Type | Rule |
 |---|---|---|
-| month | YYYY-MM string | Calendar month for the observation. |
+| month | YYYY-MM string | Consecutive calendar month. |
 | zone_id | String | Stable fictional zone key. |
 | zone_name | String | Fictional zone label, stable within a zone. |
 | incidents | Integer | Non-negative monthly aggregate count. |
@@ -23,6 +23,7 @@ Grain: one synthetic zone per month.
 - Every month/zone pair is unique.
 - Zone name, area, and population remain stable.
 - Every zone appears in every period.
+- Monthly periods must be consecutive, with no gaps.
 - At least six complete monthly periods are required.
 
 ## Derived fields
@@ -33,7 +34,15 @@ Grain: one synthetic zone per month.
 - rate_per_1000: recent monthly average divided by population in thousands.
 - risk_index: relative 0–100 weighted volume/trend index, not probability.
 - priority: display band derived from the relative index.
+- MAE: mean absolute one-step backtest error.
+- RMSE: root mean squared one-step backtest error.
+- WAPE: total absolute error divided by total observed count.
+- bias: mean signed prediction error (prediction minus observed).
+
+## Exports
+
+Monthly exports include period, count, month-over-month change, and rolling three-month average. Zone exports include aggregate recent counts, rate, relative index, priority and trend. Forecast exports include expected aggregate counts and planning bounds. Spreadsheet formula prefixes in externally supplied labels are neutralized in exported text cells.
 
 ## Future operational data
 
-Any future dataset requires documented lawful provenance, approved purpose, geographic/time alignment, completeness review, aggregation/privacy assessment, retention rules, and accountable ownership. Do not add case narratives or person-identifying fields to this application.
+Any future dataset requires documented lawful provenance, approved purpose, geographic/time alignment, completeness review, aggregation/privacy assessment, retention rules, accountable ownership, and independent bias review. Do not add case narratives or person-identifying fields to this application.
