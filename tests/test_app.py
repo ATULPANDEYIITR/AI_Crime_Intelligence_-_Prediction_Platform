@@ -50,7 +50,10 @@ class AnalyticsTests(unittest.TestCase):
                 build_resource_plan(ROWS, value)
 
     def test_unexpected_data_columns_are_rejected(self):
-        bad = "month,zone_id,zone_name,incidents,area_sq_km,population_1000,person_name\\n2026-01,A,Alpha,1,2,3,Example\\n"
+        bad = chr(10).join([
+            "month,zone_id,zone_name,incidents,area_sq_km,population_1000,person_name",
+            "2026-01,A,Alpha,1,2,3,Example",
+        ]) + chr(10)
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "bad.csv"
             path.write_text(bad, encoding="utf-8")
@@ -58,10 +61,10 @@ class AnalyticsTests(unittest.TestCase):
                 load_data(path)
 
     def test_duplicate_csv_headers_are_rejected(self):
-        content = (
-            "month,zone_id,zone_name,incidents,area_sq_km,population_1000,zone_name\\n"
-            "2026-01,A,Alpha,1,2,3,Duplicate\\n"
-        )
+        content = chr(10).join([
+            "month,zone_id,zone_name,incidents,area_sq_km,population_1000,zone_name",
+            "2026-01,A,Alpha,1,2,3,Duplicate",
+        ]) + chr(10)
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "duplicate-headers.csv"
             path.write_text(content, encoding="utf-8")
@@ -69,10 +72,10 @@ class AnalyticsTests(unittest.TestCase):
                 load_data(path)
 
     def test_invalid_calendar_month_is_rejected(self):
-        content = (
-            "month,zone_id,zone_name,incidents,area_sq_km,population_1000\\n"
-            "0000-01,A,Alpha,1,2,3\\n"
-        )
+        content = chr(10).join([
+            "month,zone_id,zone_name,incidents,area_sq_km,population_1000",
+            "0000-01,A,Alpha,1,2,3",
+        ]) + chr(10)
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "invalid-month.csv"
             path.write_text(content, encoding="utf-8")
@@ -85,7 +88,7 @@ class AnalyticsTests(unittest.TestCase):
         without_april = [lines[0], *(line for line in lines[1:] if not line.startswith("2026-04,"))]
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "gap.csv"
-            path.write_text("\\n".join(without_april) + "\\n", encoding="utf-8")
+            path.write_text(chr(10).join(without_april) + chr(10), encoding="utf-8")
             with self.assertRaises(DatasetError):
                 load_data(path)
 

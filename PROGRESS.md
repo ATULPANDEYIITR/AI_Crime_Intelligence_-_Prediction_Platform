@@ -23,12 +23,14 @@
 - [x] Connected the advanced API routes and export response handling.
 - [x] Added consecutive-month validation, exact header-count validation, invalid-calendar-month errors, and short-history forecast fallback.
 - [x] Added regression tests for repeated headers, invalid calendar months, short-history fallback, model evaluation and exports.
+- [x] Corrected CSV fixtures to use actual line boundaries so the data-validation tests exercise the intended parser cases.
 
 ### CI findings and fixes
 - Workflow run 51503314464: Docker image build passed. Lint/test job failed before unit tests due two Ruff RUF007 findings recommending itertools.pairwise for adjacent-month iteration.
 - Replaced both adjacent-month zip patterns with itertools.pairwise; no lint rule was weakened or disabled.
 - Previous import-order Ruff finding was already corrected.
 - CI workflow uses v7 actions and Node 24.
+- Workflow run 51503840426 was triggered after the lint and validation fixes; both jobs were queued at the latest check. Results are pending.
 
 ### Decisions
 - Keep scope to aggregate spatiotemporal analytics and non-punitive service planning.
