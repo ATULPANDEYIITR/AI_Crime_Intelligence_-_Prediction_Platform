@@ -39,6 +39,7 @@ The browser loads static HTML, CSS, and JavaScript and calls read-only JSON rout
 - GET /api/analytics — rolling indicators, rates, concentration and time series.
 - GET /api/model-evaluation — expanding-window baseline comparison.
 - GET /api/quality — schema, panel, period and denominator diagnostics plus fairness caveat.
+- GET /api/provenance — SHA-256 fingerprint, schema version, and aggregate scope without filesystem path disclosure.
 - GET /api/forecast?horizon=1..6&method=auto|... — baseline forecast with historical error basis.
 - GET /api/resource-plan?units=1..500 — deterministic allocation scenario.
 - GET /api/export.csv?report=monthly|zones|forecast — downloadable aggregate report.
@@ -48,6 +49,8 @@ Invalid values return 400, unknown routes return 404, non-GET methods return 405
 ## Analytics module
 
 analytics.py contains pure functions over validated aggregate observations. Baselines are evaluated with an expanding-window one-step-ahead holdout. Automatic selection minimizes WAPE with MAE as a tie-breaker. Forecast ranges derive from historical absolute errors when available and are explicitly not calibrated prediction intervals.
+
+`provenance.py` builds dataset identity metadata from source bytes and validated records. `observability.py` wraps WSGI requests, generates correlation IDs, adds timing headers, and writes structured access events without query strings or request bodies. `docs/openapi.json` is the machine-readable API contract.
 
 ## Deployment
 
