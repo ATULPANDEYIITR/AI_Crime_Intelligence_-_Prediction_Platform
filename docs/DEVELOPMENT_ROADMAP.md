@@ -1,0 +1,42 @@
+# Development roadmap
+
+## Scope
+This project remains a synthetic-data, aggregate-only, read-only demonstration. It must not identify people, predict individual criminality, score suspects, target surveillance, or automate enforcement. Authentication, operational ingestion, and a database require a separately approved architecture.
+
+## Prioritized opportunities
+| ID | Area | Opportunity | Priority | Status |
+|---|---|---|---|---|
+| R01 | Quality | Restore recursive unittest discovery | P0 | Implemented |
+| R02 | Observability | Generated request correlation IDs | P0 | Implemented |
+| R03 | Observability | Structured route logs without query strings or payloads | P0 | Implemented |
+| R04 | Governance | SHA-256 dataset fingerprint | P0 | Implemented |
+| R05 | API | Read-only provenance endpoint | P0 | Implemented |
+| R06 | Frontend | Dataset identity panel | P1 | Implemented |
+| R07 | API governance | OpenAPI 3.1 contract | P1 | Implemented |
+| R08 | Security | Threat model and residual-risk register | P1 | Implemented |
+| R09 | Operations | Deployment and incident-response runbook | P1 | Implemented |
+| R10 | Release | Explicit release-readiness gates | P1 | Implemented |
+| R11 | CI security | Python dependency vulnerability audit | P1 | Implemented |
+| R12 | CI security | CodeQL for Python and browser JavaScript | P1 | Implemented |
+| R13 | Dependency hygiene | Scheduled Dependabot updates for Python and Actions | P1 | Implemented |
+| R14 | Data engineering | Dataset validation CLI | P1 | Planned |
+| R15 | Data contracts | Schema evolution and compatibility tests | P1 | Planned |
+| R16 | Testing | Property-based and mutation-oriented CSV tests | P1 | Planned |
+| R17 | Testing | Browser accessibility and keyboard tests | P1 | Planned |
+| R18 | Performance | Repeatable API latency and memory benchmarks | P2 | Planned |
+| R19 | Reliability | Request/response size and execution budgets | P2 | Planned |
+| R20 | Deployment | Image provenance and SBOM generation | P2 | Planned |
+| R21 | Operations | External metrics and alerting after host selection | P2 | Gated |
+| R22 | Security | Managed identity and role permissions | P2 | Gated |
+| R23 | Data platform | Database and migration strategy if persistence is approved | P2 | Gated |
+| R24 | Privacy | Cell suppression or formal privacy review for non-synthetic data | P2 | Gated |
+
+## Definition of done
+A milestone is complete only when integrated, tested, documented, separately committed, and remotely verified. CI success is not evidence of accuracy, fairness, privacy, legality, or operational fitness.
+
+## Sequence
+1. Close traceability, provenance, and test-discovery work.
+2. Complete API governance, documentation, and CI security.
+3. Resolve all test/build/security findings on the development PR.
+4. Deliver CLI, data contracts, accessibility, and benchmarks as separate milestones.
+5. Keep operational ingestion, database, authentication, and public deployment gated on independent approval.
