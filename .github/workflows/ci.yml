@@ -39,9 +39,11 @@ jobs:
       - name: Run unit and API tests
         run: python -m unittest discover -v
       - name: Compile Python modules
-        run: python -m compileall -q app.py analytics.py tests
+        run: python -m compileall -q app.py analytics.py observability.py provenance.py tests
       - name: Check browser JavaScript syntax
-        run: node --check static/app.js
+        run: |
+          node --check static/app.js
+          node --check static/provenance.js
 
   container-build:
     name: Build container image

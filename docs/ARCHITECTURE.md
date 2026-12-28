@@ -8,6 +8,7 @@ The browser loads static HTML, CSS, and JavaScript and calls read-only JSON rout
       ├── /                    static/index.html
       ├── /static/styles.css   dashboard styles
       ├── /static/app.js       dashboard interactions
+      ├── /static/provenance.js  dataset identity UI module
       └── /api/*               read-only JSON and CSV API
                |
                v
@@ -50,7 +51,7 @@ Invalid values return 400, unknown routes return 404, non-GET methods return 405
 
 analytics.py contains pure functions over validated aggregate observations. Baselines are evaluated with an expanding-window one-step-ahead holdout. Automatic selection minimizes WAPE with MAE as a tie-breaker. Forecast ranges derive from historical absolute errors when available and are explicitly not calibrated prediction intervals.
 
-`provenance.py` builds dataset identity metadata from source bytes and validated records. `observability.py` wraps WSGI requests, generates correlation IDs, adds timing headers, and writes structured access events without query strings or request bodies. `docs/openapi.json` is the machine-readable API contract.
+`provenance.py` builds dataset identity metadata from source bytes and validated records. `static/provenance.js` is an independently analyzable ES module responsible for safely rendering and copying the fingerprint. `observability.py` wraps WSGI requests, generates correlation IDs, adds timing headers, and writes structured access events without query strings or request bodies. `docs/openapi.json` is the machine-readable API contract.
 
 ## Deployment
 

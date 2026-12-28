@@ -2,6 +2,11 @@
 
 ## Unreleased — Advanced analytics workbench
 
+### Current development
+- Extracted provenance browser interactions into a dedicated ES module so static analysis can inspect non-minified JavaScript source.
+- Added API contract tests for OpenAPI coverage, forecast bounds, provenance schema, and frontend asset delivery.
+
+
 ### Added
 - Expanding-window one-month-ahead evaluation for three transparent forecast baselines.
 - MAE, RMSE, WAPE and signed-bias reporting with automatic WAPE-based baseline selection.

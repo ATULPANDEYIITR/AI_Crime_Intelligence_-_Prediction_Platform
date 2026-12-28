@@ -104,7 +104,7 @@ A custom CSV must contain exactly: month, zone_id, zone_name, incidents, area_sq
 
 ## Architecture
 
-The browser loads same-origin static assets and calls a Python WSGI service. app.py validates input, exposes read-only endpoints, and serves static files. analytics.py implements time-series diagnostics, baseline backtesting, forecast selection, rates, concentration, and data-quality summaries. Analytics are computed in memory from the validated CSV.
+The browser loads same-origin HTML, CSS, and JavaScript modules and calls a Python WSGI service. app.py validates input, exposes read-only endpoints, and serves static files. analytics.py implements time-series diagnostics, baseline backtesting, forecast selection, rates, concentration, and data-quality summaries. Analytics are computed in memory from the validated CSV.
 
 See `docs/ARCHITECTURE.md`, `docs/MODEL_CARD.md`, `docs/DATA_DICTIONARY.md`, `docs/THREAT_MODEL.md`, `docs/OPERATIONS.md`, `docs/RELEASE_READINESS.md`, `docs/DEVELOPMENT_ROADMAP.md`, and `docs/openapi.json`.
 
