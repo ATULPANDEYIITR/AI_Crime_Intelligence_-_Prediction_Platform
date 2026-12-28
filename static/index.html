@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#0b111b">
 <meta name="description" content="Aggregate-only public safety analytics, forecasting and planning workspace.">
 <title>AI Crime Intelligence | Public Safety Analytics</title>
-<link rel="stylesheet" href="/static/styles.css"><script src="/static/app.js" defer></script>
+<link rel="stylesheet" href="/static/styles.css"><script src="/static/provenance.js" defer></script><script src="/static/app.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -80,6 +80,7 @@
 <div class="heading"><div><div class="eyebrow">● DATA TRUST &amp; GOVERNANCE</div><h1>Quality <span>assurance.</span></h1><p>Inspect completeness, continuity, denominator coverage and the limits of this dataset.</p></div><div class="side-stat"><b id="qualityBadge">—</b><small>SCHEMA STATUS</small></div></div>
 <div class="notice"><b>i</b><span><strong>Data quality is not data validity.</strong> A complete, well-formed dataset may still be biased, unrepresentative, inaccurate or unsuitable. Fairness cannot be assessed from the current synthetic data.</span><em>GUARDRAILS</em></div>
 <div id="qualityMetrics" class="metrics"></div>
+<article class="panel" aria-labelledby="provenanceHeading"><div class="panel-head wide"><div><small>DATASET IDENTITY</small><h2 id="provenanceHeading">Reproducible dataset fingerprint</h2><p id="provenanceDescription">Verifiable source metadata without exposing filesystem paths.</p></div><button class="link" id="copyFingerprint" type="button">Copy SHA-256 ↓</button></div><div class="scroll"><table><tbody><tr><th scope="row">SHA-256</th><td id="provenanceDigest" class="fingerprint">Loading…</td></tr><tr><th scope="row">Dataset class</th><td id="provenanceClass">—</td></tr><tr><th scope="row">Schema version</th><td id="provenanceSchema">—</td></tr><tr><th scope="row">Observations</th><td id="provenanceRows">—</td></tr><tr><th scope="row">Zones</th><td id="provenanceZones">—</td></tr><tr><th scope="row">Period</th><td id="provenancePeriod">—</td></tr></tbody></table></div></article>
 <article class="panel"><div class="panel-head wide"><div><small>VALIDATION REGISTER</small><h2>Dataset checks</h2><p>Checks executed on the loaded aggregate observations</p></div><button class="link" data-export="forecast">Download forecast scenario ↓</button></div><div class="scroll"><table><thead><tr><th>CHECK</th><th>STATUS</th><th>DETAIL</th></tr></thead><tbody id="qualityChecks"></tbody></table></div></article>
 <div class="grid two"><article class="panel"><small>FAIRNESS AND REPRESENTATIVENESS</small><h2>Not measured</h2><p>The sample has no demographic or protected-group strata. A passing schema report is not a fairness assessment. Do not infer parity, causal effects or absence of harm from missing group fields.</p></article><article class="panel"><small>PROVENANCE AND OVERSIGHT</small><h2>Human review required</h2><p>Before any real-world use, verify lawful provenance, reporting practices, geography, denominators, community context, privacy, equity, retention and accountable ownership.</p></article></div>
 </section>

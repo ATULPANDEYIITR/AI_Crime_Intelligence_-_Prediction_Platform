@@ -8,6 +8,7 @@ The browser loads static HTML, CSS, and JavaScript and calls read-only JSON rout
       ├── /                    static/index.html
       ├── /static/styles.css   dashboard styles
       ├── /static/app.js       dashboard interactions
+      ├── /static/provenance.js  dataset identity UI module
       └── /api/*               read-only JSON and CSV API
                |
                v
@@ -39,6 +40,7 @@ The browser loads static HTML, CSS, and JavaScript and calls read-only JSON rout
 - GET /api/analytics — rolling indicators, rates, concentration and time series.
 - GET /api/model-evaluation — expanding-window baseline comparison.
 - GET /api/quality — schema, panel, period and denominator diagnostics plus fairness caveat.
+- GET /api/provenance — SHA-256 fingerprint, schema version, and aggregate scope without filesystem path disclosure.
 - GET /api/forecast?horizon=1..6&method=auto|... — baseline forecast with historical error basis.
 - GET /api/resource-plan?units=1..500 — deterministic allocation scenario.
 - GET /api/export.csv?report=monthly|zones|forecast — downloadable aggregate report.
@@ -49,10 +51,14 @@ Invalid values return 400, unknown routes return 404, non-GET methods return 405
 
 analytics.py contains pure functions over validated aggregate observations. Baselines are evaluated with an expanding-window one-step-ahead holdout. Automatic selection minimizes WAPE with MAE as a tie-breaker. Forecast ranges derive from historical absolute errors when available and are explicitly not calibrated prediction intervals.
 
+`provenance.py` builds dataset identity metadata from source bytes and validated records. `static/provenance.js` is an independently analyzable ES module responsible for safely rendering and copying the fingerprint. `observability.py` wraps WSGI requests, generates correlation IDs, adds timing headers, and writes structured access events without query strings or request bodies. `docs/openapi.json` is the machine-readable API contract.
+
 ## Deployment
 
 Local development uses the Python standard-library WSGI server bound to loopback. The container uses Gunicorn, non-root execution, a read-only filesystem, a temporary directory, dropped Linux capabilities, a health check, and a loopback-published host port.
 
 ## Scaling boundary
+
+`scripts/validate_dataset.py` exposes the same strict aggregate loader as a command-line quality gate for human and automated dataset review.
 
 This version does not include a database, ingestion pipeline, cache, tenant model, or access-control layer. Any future operational service requires approved data provenance, identity and authorization, audit history, retention, monitoring, privacy review, independent evaluation, and a new threat model.

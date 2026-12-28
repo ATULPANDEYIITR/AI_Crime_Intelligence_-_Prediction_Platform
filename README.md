@@ -16,6 +16,9 @@ A privacy-first, zone-level public-safety analytics workbench for spatiotemporal
 - Rolling three- and six-month indicators, population-normalized rates, and top-three zone concentration.
 - Explicit dataset quality checks and an honest fairness status of not assessed.
 - Aggregate CSV exports for monthly trends, zone summaries, and forecasts, with spreadsheet-formula prefix neutralization.
+- Dataset provenance with a SHA-256 fingerprint, schema version, and aggregate scope; filesystem paths are withheld.
+- Privacy-conscious request IDs, server timing, and structured route-level logs that omit query strings and payloads.
+- Machine-readable OpenAPI 3.1 contract at `docs/openapi.json`.
 - Read-only JSON API, bounded inputs, security headers, GitHub Actions CI, and hardened Docker packaging.
 
 ## Quick start
@@ -23,6 +26,10 @@ A privacy-first, zone-level public-safety analytics workbench for spatiotemporal
 Requirements: Python 3.11 or newer.
 
     python app.py
+
+Validate the configured aggregate dataset before startup or when reviewing a new CSV:
+
+    python -m scripts.validate_dataset --json
 
 Open http://127.0.0.1:8000.
 
@@ -44,6 +51,12 @@ The development application and analytics use the Python standard library. Node.
 6. **Analytics lab:** compare baseline errors, rolling averages, normalized rates, and latest-period concentration.
 7. **Data quality:** inspect schema, completeness, continuity, denominator coverage, and fairness limitations.
 
+## Dataset validation CLI
+
+The standard-library CLI validates a custom aggregate CSV using the same strict loader as the application. It emits a concise report by default or machine-readable JSON with `--json`. Exit codes are `0` for valid, `1` for review, and `2` for invalid data. Output contains a SHA-256 fingerprint and aggregate scope but never discloses the input filesystem path.
+
+    python -m scripts.validate_dataset path/to/aggregate.csv --json
+
 ## API
 
 All endpoints are read-only GET routes. Invalid query parameters return 400; unknown routes return 404; other HTTP methods return 405.
@@ -56,6 +69,7 @@ All endpoints are read-only GET routes. Invalid query parameters return 400; unk
 | /api/analytics | none | Rolling indicators, rate, concentration, and time series |
 | /api/model-evaluation | none | Expanding-window baseline comparison |
 | /api/quality | none | Data-quality and governance diagnostics |
+| /api/provenance | none | SHA-256 file identity, schema version, and aggregate dataset scope |
 | /api/forecast | horizon=1..6, method=auto or baseline name | Aggregate forecast and historical error basis |
 | /api/resource-plan | units=1..500 | Non-punitive planning allocation scenario |
 | /api/export.csv | report=monthly, zones, or forecast; horizon=1..6 | Download aggregate CSV report |
@@ -100,9 +114,9 @@ A custom CSV must contain exactly: month, zone_id, zone_name, incidents, area_sq
 
 ## Architecture
 
-The browser loads same-origin static assets and calls a Python WSGI service. app.py validates input, exposes read-only endpoints, and serves static files. analytics.py implements time-series diagnostics, baseline backtesting, forecast selection, rates, concentration, and data-quality summaries. Analytics are computed in memory from the validated CSV.
+The browser loads same-origin HTML, CSS, and JavaScript modules and calls a Python WSGI service. app.py validates input, exposes read-only endpoints, and serves static files. analytics.py implements time-series diagnostics, baseline backtesting, forecast selection, rates, concentration, and data-quality summaries. Analytics are computed in memory from the validated CSV.
 
-See docs/ARCHITECTURE.md, docs/MODEL_CARD.md, and docs/DATA_DICTIONARY.md.
+See `docs/ARCHITECTURE.md`, `docs/MODEL_CARD.md`, `docs/DATA_DICTIONARY.md`, `docs/THREAT_MODEL.md`, `docs/OPERATIONS.md`, `docs/RELEASE_READINESS.md`, `docs/DEVELOPMENT_ROADMAP.md`, and `docs/openapi.json`.
 
 ## Docker deployment
 

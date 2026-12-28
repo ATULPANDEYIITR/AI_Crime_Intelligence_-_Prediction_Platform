@@ -2,6 +2,11 @@
 
 ## Unreleased — Advanced analytics workbench
 
+### Current development
+- Separated dataset provenance rendering and clipboard interactions into a small, namespaced browser script so static analysis can inspect the feature without introducing a frontend build system.
+- Added API contract tests for OpenAPI coverage, forecast bounds, provenance schema, and frontend asset delivery.
+
+
 ### Added
 - Expanding-window one-month-ahead evaluation for three transparent forecast baselines.
 - MAE, RMSE, WAPE and signed-bias reporting with automatic WAPE-based baseline selection.

@@ -141,6 +141,14 @@ class ApiTests(unittest.TestCase):
                 self.assertEqual(response["status"], "200 OK")
                 self.assertIsInstance(json.loads(body), dict)
 
+    def test_provenance_route_returns_schema_and_path_withholding(self):
+        response, body = self.request("/api/provenance")
+        self.assertEqual(response["status"], "200 OK")
+        payload = json.loads(body)
+        self.assertEqual(payload["schema_version"], "zone-month-aggregate/v1")
+        self.assertFalse(payload["path_disclosed"])
+        self.assertRegex(payload["fingerprint"]["value"], r"^[0-9a-f]{64}$")
+
     def test_forecast_rejects_repeated_or_unknown_model(self):
         for query in ("method=auto&method=trailing_3_month_mean", "method=opaque"):
             with self.subTest(query=query):

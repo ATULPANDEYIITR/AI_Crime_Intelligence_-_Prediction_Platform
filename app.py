@@ -23,6 +23,8 @@ from analytics import (
     build_model_evaluation,
     build_quality_report,
 )
+from observability import RequestTelemetry
+from provenance import build_dataset_provenance
 
 ROOT = Path(__file__).resolve().parent
 DATA_PATH = Path(os.getenv("CRIME_DATA_PATH") or ROOT / "data" / "demo_aggregates.csv")
@@ -240,7 +242,8 @@ def create_app(records: list[dict] | None = None):
     observations = records if records is not None else load_data()
     assets = {"/": (STATIC / "index.html", "text/html; charset=utf-8"),
               "/static/styles.css": (STATIC / "styles.css", "text/css; charset=utf-8"),
-              "/static/app.js": (STATIC / "app.js", "text/javascript; charset=utf-8")}
+              "/static/app.js": (STATIC / "app.js", "text/javascript; charset=utf-8"),
+              "/static/provenance.js": (STATIC / "provenance.js", "text/javascript; charset=utf-8")}
 
     def application(environ, start_response):
         if environ.get("REQUEST_METHOD", "GET").upper() != "GET":
@@ -273,6 +276,8 @@ def create_app(records: list[dict] | None = None):
                 result = build_model_evaluation(observations)
             elif path == "/api/quality":
                 result = build_quality_report(observations)
+            elif path == "/api/provenance":
+                result = build_dataset_provenance(DATA_PATH, observations)
             elif path == "/api/export.csv":
                 report_values = query.get("report", ["monthly"])
                 if len(report_values) != 1:
@@ -306,7 +311,7 @@ def create_app(records: list[dict] | None = None):
         except Exception:
             LOG.exception("Unhandled request for %s", path)
             return json_response(start_response, "500 Internal Server Error", {"error": "The request could not be completed."})
-    return application
+    return RequestTelemetry(application, logging.getLogger("crime_intelligence.access"))
 
 
 def parse_integer(query: dict, key: str, default: int, minimum: int, maximum: int) -> int:
