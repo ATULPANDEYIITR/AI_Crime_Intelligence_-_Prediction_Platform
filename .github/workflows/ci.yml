@@ -43,7 +43,7 @@ jobs:
       - name: Check browser JavaScript syntax
         run: |
           node --check static/app.js
-          node --check static/provenance.js
+          node --check static/provenance.mjs
 
   container-build:
     name: Build container image
