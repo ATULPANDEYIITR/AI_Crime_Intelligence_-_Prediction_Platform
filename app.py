@@ -16,6 +16,9 @@ from statistics import mean
 from urllib.parse import parse_qs
 from wsgiref.simple_server import make_server
 
+from observability import RequestTelemetry
+from provenance import build_dataset_provenance
+
 from analytics import (
     MODEL_METHODS,
     build_advanced_forecast,
@@ -273,6 +276,8 @@ def create_app(records: list[dict] | None = None):
                 result = build_model_evaluation(observations)
             elif path == "/api/quality":
                 result = build_quality_report(observations)
+            elif path == "/api/provenance":
+                result = build_dataset_provenance(DATA_PATH, observations)
             elif path == "/api/export.csv":
                 report_values = query.get("report", ["monthly"])
                 if len(report_values) != 1:
@@ -306,7 +311,7 @@ def create_app(records: list[dict] | None = None):
         except Exception:
             LOG.exception("Unhandled request for %s", path)
             return json_response(start_response, "500 Internal Server Error", {"error": "The request could not be completed."})
-    return application
+    return RequestTelemetry(application, logging.getLogger("crime_intelligence.access"))
 
 
 def parse_integer(query: dict, key: str, default: int, minimum: int, maximum: int) -> int:
