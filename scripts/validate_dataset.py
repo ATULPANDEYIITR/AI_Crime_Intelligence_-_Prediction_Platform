@@ -3,8 +3,8 @@ from __future__ import annotations
 
 import argparse
 import json
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Sequence
 
 from analytics import build_quality_report
 from app import DATA_PATH, DatasetError, load_data
