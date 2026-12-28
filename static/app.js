@@ -1,4 +1,4 @@
-import {copyDatasetFingerprint, renderDatasetProvenance} from "./provenance.js";
+import {copyDatasetFingerprint, renderDatasetProvenance} from "./provenance.mjs";
 (() => {
 "use strict";
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
