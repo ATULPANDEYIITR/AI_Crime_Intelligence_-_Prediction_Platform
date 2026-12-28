@@ -66,7 +66,7 @@ class FrontendModuleTests(unittest.TestCase):
         return result, body
 
     def test_provenance_module_is_served_as_javascript(self):
-        response, body = self.request("/static/provenance.js")
+        response, body = self.request("/static/provenance.mjs")
         self.assertEqual(response["status"], "200 OK")
         self.assertTrue(response["headers"]["Content-Type"].startswith("text/javascript"))
         self.assertIn(b"renderDatasetProvenance", body)
