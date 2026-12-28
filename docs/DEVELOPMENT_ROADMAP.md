@@ -19,7 +19,7 @@ This project remains a synthetic-data, aggregate-only, read-only demonstration. 
 | R11 | CI security | Python dependency vulnerability audit | P1 | Implemented |
 | R12 | CI security | CodeQL for Python and browser JavaScript | P1 | Implemented |
 | R13 | Dependency hygiene | Scheduled Dependabot updates for Python and Actions | P1 | Implemented |
-| R14 | Data engineering | Dataset validation CLI | P1 | Planned |
+| R14 | Data engineering | Dataset validation CLI with JSON output and automation-friendly exit codes | P1 | Implemented |
 | R15 | Data contracts | Schema evolution and compatibility tests | P1 | Planned |
 | R16 | Testing | Property-based and mutation-oriented CSV tests | P1 | Planned |
 | R17 | Testing | Browser accessibility and keyboard tests | P1 | Planned |

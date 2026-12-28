@@ -59,4 +59,6 @@ Local development uses the Python standard-library WSGI server bound to loopback
 
 ## Scaling boundary
 
+`scripts/validate_dataset.py` exposes the same strict aggregate loader as a command-line quality gate for human and automated dataset review.
+
 This version does not include a database, ingestion pipeline, cache, tenant model, or access-control layer. Any future operational service requires approved data provenance, identity and authorization, audit history, retention, monitoring, privacy review, independent evaluation, and a new threat model.

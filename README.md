@@ -27,6 +27,10 @@ Requirements: Python 3.11 or newer.
 
     python app.py
 
+Validate the configured aggregate dataset before startup or when reviewing a new CSV:
+
+    python -m scripts.validate_dataset --json
+
 Open http://127.0.0.1:8000.
 
 Run all checks:
@@ -46,6 +50,12 @@ The development application and analytics use the Python standard library. Node.
 5. **Model & data:** review formulas, assumptions, limitations, and prohibited uses.
 6. **Analytics lab:** compare baseline errors, rolling averages, normalized rates, and latest-period concentration.
 7. **Data quality:** inspect schema, completeness, continuity, denominator coverage, and fairness limitations.
+
+## Dataset validation CLI
+
+The standard-library CLI validates a custom aggregate CSV using the same strict loader as the application. It emits a concise report by default or machine-readable JSON with `--json`. Exit codes are `0` for valid, `1` for review, and `2` for invalid data. Output contains a SHA-256 fingerprint and aggregate scope but never discloses the input filesystem path.
+
+    python -m scripts.validate_dataset path/to/aggregate.csv --json
 
 ## API
 
