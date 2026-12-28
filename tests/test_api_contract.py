@@ -66,16 +66,18 @@ class FrontendModuleTests(unittest.TestCase):
         return result, body
 
     def test_provenance_module_is_served_as_javascript(self):
-        response, body = self.request("/static/provenance.mjs")
+        response, body = self.request("/static/provenance.js")
         self.assertEqual(response["status"], "200 OK")
         self.assertTrue(response["headers"]["Content-Type"].startswith("text/javascript"))
         self.assertIn(b"renderDatasetProvenance", body)
         self.assertIn(b"copyDatasetFingerprint", body)
 
-    def test_main_browser_entry_uses_module_loading(self):
+    def test_main_browser_entry_loads_provenance_before_dashboard(self):
         response, body = self.request("/")
         self.assertEqual(response["status"], "200 OK")
-        self.assertIn(b'type="module"', body)
+        provenance_tag = body.index(b'src="/static/provenance.js" defer')
+        dashboard_tag = body.index(b'src="/static/app.js" defer')
+        self.assertLess(provenance_tag, dashboard_tag)
 
 
 if __name__ == "__main__":
