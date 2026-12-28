@@ -16,9 +16,6 @@ from statistics import mean
 from urllib.parse import parse_qs
 from wsgiref.simple_server import make_server
 
-from observability import RequestTelemetry
-from provenance import build_dataset_provenance
-
 from analytics import (
     MODEL_METHODS,
     build_advanced_forecast,
@@ -26,6 +23,8 @@ from analytics import (
     build_model_evaluation,
     build_quality_report,
 )
+from observability import RequestTelemetry
+from provenance import build_dataset_provenance
 
 ROOT = Path(__file__).resolve().parent
 DATA_PATH = Path(os.getenv("CRIME_DATA_PATH") or ROOT / "data" / "demo_aggregates.csv")
