@@ -7,3 +7,6 @@
 [data-panel="quality"] .scroll td:last-child{white-space:normal;min-width:260px;line-height:1.65}
 [data-panel="analytics"] .scroll td{font-variant-numeric:tabular-nums}
 @media(max-width:800px){.sidebar nav{gap:4px}.sidebar .nav{min-height:44px}.sidebar .nav.active{border-color:#f0646735}}
+
+/* Dataset provenance display */
+.fingerprint{overflow-wrap:anywhere;word-break:break-word;font-family:monospace;font-size:11px;}
