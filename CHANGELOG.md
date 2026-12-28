@@ -3,7 +3,7 @@
 ## Unreleased — Advanced analytics workbench
 
 ### Current development
-- Extracted provenance browser interactions into a dedicated ES module so static analysis can inspect non-minified JavaScript source.
+- Separated dataset provenance rendering and clipboard interactions into a small, namespaced browser script so static analysis can inspect the feature without introducing a frontend build system.
 - Added API contract tests for OpenAPI coverage, forecast bounds, provenance schema, and frontend asset delivery.
 
 
