@@ -48,6 +48,7 @@ jobs:
         run: |
           node --check static/app.js
           node --check static/provenance.js
+          node --check static/ui.js
 
   container-build:
     name: Build container image

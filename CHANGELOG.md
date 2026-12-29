@@ -2,6 +2,11 @@
 
 ## Unreleased — Advanced analytics workbench
 
+### Experience and usability
+- Added persistent light/dark themes, responsive slide-in mobile navigation, keyboard shortcut to zone search, and accessible feedback toasts.
+- Added interactive 3/6/12-month chart windows and area/line/bar visualization modes.
+- Added a rule-based Insight Studio with deterministic aggregate summaries and downloadable briefing report.
+
 ### Reliability and quality
 - Added a static accessibility audit for semantic landmarks, labels, accessible names, chart descriptions, alt attributes, and duplicate IDs.
 - Added explicit file-size, row-count, zone-count, history-length, and query-string budgets for aggregate data processing.

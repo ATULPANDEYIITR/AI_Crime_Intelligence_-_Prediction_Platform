@@ -263,7 +263,8 @@ def create_app(records: list[dict] | None = None):
     assets = {"/": (STATIC / "index.html", "text/html; charset=utf-8"),
               "/static/styles.css": (STATIC / "styles.css", "text/css; charset=utf-8"),
               "/static/app.js": (STATIC / "app.js", "text/javascript; charset=utf-8"),
-              "/static/provenance.js": (STATIC / "provenance.js", "text/javascript; charset=utf-8")}
+              "/static/provenance.js": (STATIC / "provenance.js", "text/javascript; charset=utf-8"),
+              "/static/ui.js": (STATIC / "ui.js", "text/javascript; charset=utf-8")}
 
     def application(environ, start_response):
         if environ.get("REQUEST_METHOD", "GET").upper() != "GET":

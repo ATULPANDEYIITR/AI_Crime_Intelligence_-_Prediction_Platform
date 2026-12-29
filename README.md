@@ -6,8 +6,11 @@ A privacy-first, zone-level public-safety analytics workbench for spatiotemporal
 
 ## Advanced capabilities
 
-- Responsive seven-view workspace: Overview, Hotspot review, Forecast, Resource planning, Model & data, Analytics lab, and Data quality.
+- Responsive eight-view workspace: Overview, Hotspot review, Forecast, Resource planning, Model & data, Analytics lab, Data quality, and Insight studio.
 - Strict zone-month aggregate CSV validation with complete-panel and consecutive-month checks.
+- Vibrant responsive interface with persistent light/dark themes, mobile navigation, keyboard helpers, accessible feedback toasts, and animated transitions.
+- Interactive activity chart with selectable 3/6/12-month windows and area, line, or bar rendering.
+- Rule-based Insight Studio with derived aggregate signals and a downloadable text briefing.
 - Transparent relative zone index using recent aggregate volume and a bounded short-term trend.
 - Three baseline forecasting methods: last observation, trailing three-month mean, and trend-adjusted mean.
 - Expanding-window, one-month-ahead historical backtesting with MAE, RMSE, weighted absolute percentage error (WAPE), and bias.
@@ -52,6 +55,7 @@ The development application and analytics use the Python standard library. Node.
 5. **Model & data:** review formulas, assumptions, limitations, and prohibited uses.
 6. **Analytics lab:** compare baseline errors, rolling averages, normalized rates, and latest-period concentration.
 7. **Data quality:** inspect schema, completeness, continuity, denominator coverage, and fairness limitations.
+8. **Insight studio:** review deterministic summaries of monthly movement, area-level relative signals, historical baseline performance, and data completeness; export a text briefing.
 
 ## Dataset validation CLI
 

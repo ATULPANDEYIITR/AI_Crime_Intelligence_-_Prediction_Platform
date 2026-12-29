@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#0b111b">
 <meta name="description" content="Aggregate-only public safety analytics, forecasting and planning workspace.">
 <title>AI Crime Intelligence | Public Safety Analytics</title>
-<link rel="stylesheet" href="/static/styles.css"><script src="/static/provenance.js" defer></script><script src="/static/app.js" defer></script>
+<link rel="stylesheet" href="/static/styles.css"><script src="/static/provenance.js" defer></script><script src="/static/ui.js" defer></script><script src="/static/app.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -21,12 +21,14 @@
 <button class="nav" data-view="method">▧ <span>Model &amp; data</span><i>05</i></button>
 <button class="nav" data-view="analytics">⌗ <span>Analytics lab</span><i>06</i></button>
 <button class="nav" data-view="quality">✓ <span>Data quality</span><i>07</i></button>
+<button class="nav" data-view="insights">✦ <span>Insight studio</span><i>08</i></button>
 </nav>
 <div class="sidebar-bottom"><span class="live-dot"></span><span><b>Demo environment</b><small>Local analytics runtime</small></span><em>LIVE</em></div>
 <div class="side-foot">RESPONSIBLE DECISION SUPPORT<br>VERSION 1.0.0</div>
 </aside>
+<button id="navBackdrop" class="nav-backdrop" type="button" aria-label="Close navigation" hidden></button>
 <div class="workspace">
-<header class="topbar"><div class="crumb">WORKSPACE <b>/</b> <strong id="sectionName">Overview</strong></div><div class="top-actions"><span class="demo-pill">● SIMULATED DATA</span><span class="period"><small>LATEST PERIOD</small><b id="period">—</b></span><button id="refresh" aria-label="Refresh dashboard" title="Refresh">↻</button></div></header>
+<header class="topbar"><button id="menuToggle" class="icon-button menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false">☰</button><div class="crumb">WORKSPACE <b>/</b> <strong id="sectionName">Overview</strong></div><div class="top-actions"><span class="demo-pill">● SIMULATED DATA</span><span class="period"><small>LATEST PERIOD</small><b id="period">—</b><small id="lastUpdated">Not refreshed yet</small></span><button id="themeToggle" class="icon-button theme-toggle" type="button" aria-label="Switch to light theme" title="Switch theme">◐</button><button id="refresh" aria-label="Refresh dashboard" title="Refresh">↻</button></div></header>
 <main id="main" class="content">
 <div id="error" class="error" role="alert" hidden></div>
 <section class="view active" data-panel="overview">
@@ -34,7 +36,7 @@
 <div class="notice"><b>i</b><span><strong>Illustrative dataset.</strong> All records are synthetic monthly zone aggregates. No person-level records, suspect profiles or live incident feeds are used.</span><em>PRIVACY-FIRST</em></div>
 <div class="metrics" id="metrics"><div class="metric loading"></div><div class="metric loading"></div><div class="metric loading"></div><div class="metric loading"></div></div>
 <div class="grid">
-<article class="panel chart-panel"><div class="panel-head"><div><small>ACTIVITY SIGNAL</small><h2>Monthly incident volume</h2><p>Aggregate count across all zones</p></div><span class="legend">● Observed</span></div><svg id="activity" viewBox="0 0 720 250" role="img" aria-label="Monthly aggregate incident trend"></svg><div class="chart-foot"><span>12-MONTH OBSERVATION WINDOW</span><b id="activityTotal">—</b></div></article>
+<article class="panel chart-panel"><div class="panel-head chart-heading"><div><small>ACTIVITY SIGNAL</small><h2>Monthly incident volume</h2><p>Aggregate count across all zones</p></div><span class="legend">● Observed</span></div><div class="chart-toolbar"><div class="segmented" role="group" aria-label="Chart observation window"><button type="button" data-window="3" aria-pressed="false">3M</button><button type="button" data-window="6" aria-pressed="false">6M</button><button type="button" data-window="12" aria-pressed="true">12M</button></div><div class="segmented" role="group" aria-label="Chart display style"><button type="button" data-chart-type="area" aria-pressed="true">Area</button><button type="button" data-chart-type="line" aria-pressed="false">Line</button><button type="button" data-chart-type="bar" aria-pressed="false">Bars</button></div></div><svg id="activity" viewBox="0 0 720 250" role="img" aria-label="Monthly aggregate incident trend"></svg><div class="chart-foot"><span>12-MONTH OBSERVATION WINDOW</span><b id="activityTotal">—</b></div></article>
 <article class="panel"><small>ZONE DISTRIBUTION</small><h2>Priority mix</h2><p>Relative index bands, not probability</p><div id="priority" class="priority"></div><div class="callout">Use this view to identify where more context is needed, not to make automated operational decisions.</div></article>
 </div>
 <article class="panel"><div class="panel-head wide"><div><small>AREA INTELLIGENCE</small><h2>Zone activity</h2><p>Recent aggregate volume and trend direction</p></div><div class="table-actions"><input id="search" type="search" placeholder="Find a zone" aria-label="Filter zones"><button class="link" data-go="hotspots">View all zones →</button></div></div><div class="scroll"><table><thead><tr><th>ZONE</th><th>3-MO AVG / MONTH</th><th>CHANGE</th><th>RELATIVE INDEX</th><th>PRIORITY</th></tr></thead><tbody id="zoneRows"><tr><td colspan="5">Loading…</td></tr></tbody></table></div><div class="table-foot" id="zoneCount">—</div></article>
@@ -84,10 +86,18 @@
 <article class="panel"><div class="panel-head wide"><div><small>VALIDATION REGISTER</small><h2>Dataset checks</h2><p>Checks executed on the loaded aggregate observations</p></div><button class="link" data-export="forecast">Download forecast scenario ↓</button></div><div class="scroll"><table><thead><tr><th>CHECK</th><th>STATUS</th><th>DETAIL</th></tr></thead><tbody id="qualityChecks"></tbody></table></div></article>
 <div class="grid two"><article class="panel"><small>FAIRNESS AND REPRESENTATIVENESS</small><h2>Not measured</h2><p>The sample has no demographic or protected-group strata. A passing schema report is not a fairness assessment. Do not infer parity, causal effects or absence of harm from missing group fields.</p></article><article class="panel"><small>PROVENANCE AND OVERSIGHT</small><h2>Human review required</h2><p>Before any real-world use, verify lawful provenance, reporting practices, geography, denominators, community context, privacy, equity, retention and accountable ownership.</p></article></div>
 </section>
+
+<section class="view" data-panel="insights" hidden>
+<div class="heading"><div><div class="eyebrow">✦ RULE-BASED SIGNAL SYNTHESIS</div><h1>Insight <span>studio.</span></h1><p>A readable briefing from the current synthetic aggregate dataset, with every signal traceable to a visible metric.</p></div><div class="side-stat"><b id="insightStatus">READY</b><small>BRIEFING ENGINE</small></div></div>
+<div class="insight-banner"><div class="insight-banner-mark">✦</div><div><strong>One dataset. A clearer story.</strong><p>Signals are calculated from the loaded aggregate observations and existing baseline evaluation. This is deterministic reporting, not an AI prediction or operational recommendation.</p></div><button id="downloadBrief" class="primary brief-action" type="button">Export briefing <span>↗</span></button></div>
+<div id="insightCards" class="insight-grid"><article class="insight-card shimmer"><span>MONTHLY MOVEMENT</span><strong>Loading signals…</strong><p>Preparing current aggregate movement.</p></article><article class="insight-card shimmer"><span>AREA SIGNAL</span><strong>Loading signals…</strong><p>Preparing the relative area summary.</p></article><article class="insight-card shimmer"><span>MODEL CHECK</span><strong>Loading signals…</strong><p>Preparing baseline evaluation.</p></article><article class="insight-card shimmer"><span>DATA COMPLETENESS</span><strong>Loading signals…</strong><p>Preparing quality status.</p></article></div>
+<div class="grid"><article class="panel insight-narrative"><div class="panel-head"><div><small>BRIEFING NARRATIVE</small><h2>What the current data says</h2><p>Generated from observed aggregate metrics</p></div><span class="pill-live">UPDATED WITH DATA</span></div><div id="insightNarrative" class="narrative-list"><p>Loading the briefing narrative…</p></div></article>
+<article class="panel review-panel"><small>HUMAN REVIEW CHECKPOINTS</small><h2>Questions before interpretation</h2><div class="review-step"><b>01</b><span><strong>Context</strong><small>Did reporting practice or local boundaries change?</small></span></div><div class="review-step"><b>02</b><span><strong>Data quality</strong><small>Are denominators and monthly coverage appropriate?</small></span></div><div class="review-step"><b>03</b><span><strong>Community impact</strong><small>Could an interpretation create inequitable impacts?</small></span></div><div class="callout">The dashboard does not recommend enforcement, surveillance, or person-level action.</div></article></div>
+</section>
 <footer><b>CI</b><span>AI CRIME INTELLIGENCE <small>Responsible public-safety analytics</small></span><em>SYNTHETIC DATA · LOCAL DEMO · v1.0.0</em></footer>
 </main>
 </div>
 </div>
-<div id="live" class="sr" aria-live="polite"></div>
+<div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div><div id="live" class="sr" aria-live="polite"></div>
 </body>
 </html>
