@@ -3,6 +3,7 @@
 ## Unreleased — Advanced analytics workbench
 
 ### Reliability and quality
+- Added a static accessibility audit for semantic landmarks, labels, accessible names, chart descriptions, alt attributes, and duplicate IDs.
 - Added explicit file-size, row-count, zone-count, history-length, and query-string budgets for aggregate data processing.
 - Added a versioned machine-readable aggregate CSV contract and regression tests for boundary and malformed-input cases.
 - Added an in-process benchmark for ten read-only API routes and a CI p95 smoke budget.

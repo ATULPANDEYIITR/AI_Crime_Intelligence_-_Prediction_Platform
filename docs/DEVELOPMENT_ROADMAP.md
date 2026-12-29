@@ -22,7 +22,7 @@ This project remains a synthetic-data, aggregate-only, read-only demonstration. 
 | R14 | Data engineering | Dataset validation CLI with JSON output and automation-friendly exit codes | P1 | Implemented |
 | R15 | Data contracts | Versioned machine-readable aggregate CSV schema and runtime compatibility checks | P1 | Implemented |
 | R16 | Testing | Mutation-oriented CSV validation and resource-limit regression tests | P1 | Implemented |
-| R17 | Testing | Browser accessibility and keyboard tests | P1 | Planned |
+| R17 | Testing | Static semantic/accessibility audit; browser and keyboard testing remain open | P1 | Partially implemented |
 | R18 | Performance | Repeatable in-process API latency and response-size smoke benchmark | P2 | Implemented |
 | R19 | Reliability | Dataset and API query resource budgets | P2 | Implemented |
 | R20 | Deployment | Image provenance and SBOM generation | P2 | Planned |
