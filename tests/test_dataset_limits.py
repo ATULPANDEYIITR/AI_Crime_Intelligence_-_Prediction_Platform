@@ -37,27 +37,23 @@ class DatasetLimitTests(unittest.TestCase):
 
     def test_file_size_limit_is_checked_before_parsing(self):
         path = self.write_dataset(aggregate_csv())
-        with patch("app.MAX_DATASET_BYTES", 10):
-            with self.assertRaisesRegex(DatasetError, "32 MiB file-size limit"):
-                load_data(path)
+        with patch("app.MAX_DATASET_BYTES", 10), self.assertRaisesRegex(DatasetError, "32 MiB file-size limit"):
+            load_data(path)
 
     def test_row_limit_rejects_an_oversized_panel(self):
         path = self.write_dataset(aggregate_csv())
-        with patch("app.MAX_DATASET_ROWS", 5):
-            with self.assertRaisesRegex(DatasetError, "120,000-row limit"):
-                load_data(path)
+        with patch("app.MAX_DATASET_ROWS", 5), self.assertRaisesRegex(DatasetError, "120,000-row limit"):
+            load_data(path)
 
     def test_zone_limit_rejects_excessive_geographic_cardinality(self):
         path = self.write_dataset(aggregate_csv(zones=("A", "B")))
-        with patch("app.MAX_DATASET_ZONES", 1):
-            with self.assertRaisesRegex(DatasetError, "5,000-zone limit"):
-                load_data(path)
+        with patch("app.MAX_DATASET_ZONES", 1), self.assertRaisesRegex(DatasetError, "5,000-zone limit"):
+            load_data(path)
 
     def test_history_limit_rejects_excessive_monthly_windows(self):
         path = self.write_dataset(aggregate_csv(month_count=6))
-        with patch("app.MAX_DATASET_MONTHS", 5):
-            with self.assertRaisesRegex(DatasetError, "240-month history limit"):
-                load_data(path)
+        with patch("app.MAX_DATASET_MONTHS", 5), self.assertRaisesRegex(DatasetError, "240-month history limit"):
+            load_data(path)
 
     def test_incident_counts_must_use_ascii_non_negative_integer_notation(self):
         source = aggregate_csv()
