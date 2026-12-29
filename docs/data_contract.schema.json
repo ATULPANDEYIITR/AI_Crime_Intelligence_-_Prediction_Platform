@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Zone-month aggregate observation",
+  "description": "One aggregate observation for a reporting zone and calendar month. Person-level, case-level, address-level, demographic, and narrative fields are prohibited.",
+  "type": "object",
+  "required": [
+    "month",
+    "zone_id",
+    "zone_name",
+    "incidents",
+    "area_sq_km",
+    "population_1000"
+  ],
+  "properties": {
+    "month": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+      "description": "Calendar month in YYYY-MM format."
+    },
+    "zone_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32
+    },
+    "zone_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "incidents": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 999999999999
+    },
+    "area_sq_km": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "population_1000": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    }
+  },
+  "additionalProperties": false,
+  "x-contract": {
+    "schema_version": "zone-month-aggregate/v1",
+    "csv_headers": "Exactly the six required names; header order may vary.",
+    "max_file_size_bytes": 33554432,
+    "max_data_rows": 120000,
+    "max_distinct_zones": 5000,
+    "max_consecutive_months": 240,
+    "panel_rule": "Every zone must occur exactly once in every consecutive month.",
+    "metadata_rule": "zone_name, area_sq_km, and population_1000 remain stable for each zone.",
+    "person_level_data": "prohibited",
+    "limits_are_application_enforced": true
+  }
+}

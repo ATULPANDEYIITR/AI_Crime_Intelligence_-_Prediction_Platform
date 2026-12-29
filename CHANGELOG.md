@@ -2,6 +2,17 @@
 
 ## Unreleased — Advanced analytics workbench
 
+### Experience and usability
+- Added persistent light/dark themes, responsive slide-in mobile navigation, keyboard shortcut to zone search, and accessible feedback toasts.
+- Added interactive 3/6/12-month chart windows and area/line/bar visualization modes.
+- Added a rule-based Insight Studio with deterministic aggregate summaries and downloadable briefing report.
+
+### Reliability and quality
+- Added a static accessibility audit for semantic landmarks, labels, accessible names, chart descriptions, alt attributes, and duplicate IDs.
+- Added explicit file-size, row-count, zone-count, history-length, and query-string budgets for aggregate data processing.
+- Added a versioned machine-readable aggregate CSV contract and regression tests for boundary and malformed-input cases.
+- Added an in-process benchmark for ten read-only API routes and a CI p95 smoke budget.
+
 ### Current development
 - Separated dataset provenance rendering and clipboard interactions into a small, namespaced browser script so static analysis can inspect the feature without introducing a frontend build system.
 - Added API contract tests for OpenAPI coverage, forecast bounds, provenance schema, and frontend asset delivery.

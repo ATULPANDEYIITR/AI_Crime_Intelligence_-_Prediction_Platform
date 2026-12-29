@@ -6,8 +6,11 @@ A privacy-first, zone-level public-safety analytics workbench for spatiotemporal
 
 ## Advanced capabilities
 
-- Responsive seven-view workspace: Overview, Hotspot review, Forecast, Resource planning, Model & data, Analytics lab, and Data quality.
+- Responsive eight-view workspace: Overview, Hotspot review, Forecast, Resource planning, Model & data, Analytics lab, Data quality, and Insight studio.
 - Strict zone-month aggregate CSV validation with complete-panel and consecutive-month checks.
+- Vibrant responsive interface with persistent light/dark themes, mobile navigation, keyboard helpers, accessible feedback toasts, and animated transitions.
+- Interactive activity chart with selectable 3/6/12-month windows and area, line, or bar rendering.
+- Rule-based Insight Studio with derived aggregate signals and a downloadable text briefing.
 - Transparent relative zone index using recent aggregate volume and a bounded short-term trend.
 - Three baseline forecasting methods: last observation, trailing three-month mean, and trend-adjusted mean.
 - Expanding-window, one-month-ahead historical backtesting with MAE, RMSE, weighted absolute percentage error (WAPE), and bias.
@@ -36,6 +39,8 @@ Open http://127.0.0.1:8000.
 Run all checks:
 
     python -m unittest discover -v
+    python -m scripts.benchmark_api --iterations 30 --warmup 3 --max-p95-ms 500
+    python -m scripts.audit_accessibility
     python -m compileall -q app.py analytics.py tests
     node --check static/app.js
 
@@ -50,6 +55,7 @@ The development application and analytics use the Python standard library. Node.
 5. **Model & data:** review formulas, assumptions, limitations, and prohibited uses.
 6. **Analytics lab:** compare baseline errors, rolling averages, normalized rates, and latest-period concentration.
 7. **Data quality:** inspect schema, completeness, continuity, denominator coverage, and fairness limitations.
+8. **Insight studio:** review deterministic summaries of monthly movement, area-level relative signals, historical baseline performance, and data completeness; export a text briefing.
 
 ## Dataset validation CLI
 
@@ -117,6 +123,14 @@ A custom CSV must contain exactly: month, zone_id, zone_name, incidents, area_sq
 The browser loads same-origin HTML, CSS, and JavaScript modules and calls a Python WSGI service. app.py validates input, exposes read-only endpoints, and serves static files. analytics.py implements time-series diagnostics, baseline backtesting, forecast selection, rates, concentration, and data-quality summaries. Analytics are computed in memory from the validated CSV.
 
 See `docs/ARCHITECTURE.md`, `docs/MODEL_CARD.md`, `docs/DATA_DICTIONARY.md`, `docs/THREAT_MODEL.md`, `docs/OPERATIONS.md`, `docs/RELEASE_READINESS.md`, `docs/DEVELOPMENT_ROADMAP.md`, and `docs/openapi.json`.
+
+## Accessibility structure audit
+
+Run `python -m scripts.audit_accessibility` to check document semantics, landmark labels, skip navigation, form labels, button names, chart descriptions, image alt attributes, and duplicate IDs. This automated check does not replace keyboard, contrast, zoom, browser, or assistive-technology testing. See `docs/ACCESSIBILITY.md`.
+
+## Performance smoke test
+
+The standard-library benchmark exercises ten representative read-only API routes in-process and reports p50, p95, maximum latency, and response size. CI enforces a conservative 500 ms p95 smoke budget per route. This is a regression check only; it is not a production capacity or network-latency claim.
 
 ## Docker deployment
 

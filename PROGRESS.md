@@ -1,3 +1,51 @@
+## Status — 2026-12-29 (stacked quality and reliability development)
+
+### Remote branch and review boundary
+- Development branch: `feat/data-contract-runtime-budgets`, current validated code head before this documentation refresh: `51a6433cd98597ad82ce43f243ee827a779820b1`.
+- Branch base: `feat/observability-provenance-quality-gates` at `c5e24fc838cda5f8e53b6925ea36bee95afb1160`.
+- Draft PR #2 targets the existing development branch; it contains 8 enhancement commits, 18 changed files, and 1,219 additions / 26 deletions before this documentation-only refresh.
+- Original draft PR #1 remains open, draft, and unmerged. `main` remains at `d65576f6747710046b2380b3f686fb41fb3b16df`; neither PR #1 nor `main` was modified by this stacked development.
+- The connected GitHub account has admin, maintain, and push permissions. Changes were written with GitHub Git data/contents APIs and fast-forward ref updates; no force-push was used.
+- The execution context did not expose a local checkout or uncommitted working-tree status. Validation was performed by GitHub Actions after remote commits.
+
+### Delivered on this branch
+- [x] Bound aggregate CSV file size to 32 MiB, data rows to 120,000, distinct zones to 5,000, and monthly history to 240 periods.
+- [x] Enforced ASCII non-negative whole-number notation for incident counts.
+- [x] Bound API query strings to 2,048 characters and return HTTP 414 when exceeded.
+- [x] Published a versioned JSON Schema contract for the six approved zone-month aggregate fields and matched documented limits to runtime constants.
+- [x] Added resource-boundary and malformed-input regression tests.
+- [x] Added an in-process benchmark covering ten read-only API routes, reporting p50/p95/max latency and response size.
+- [x] Added a 500 ms per-route p95 CI smoke budget; this is not a production capacity or network service-level guarantee.
+- [x] Added a static semantic accessibility audit for landmarks, skip navigation, headings, labels, button names, chart descriptions, image alt attributes, and duplicate IDs.
+- [x] Documented manual keyboard, focus, contrast, zoom, browser, and assistive-technology checks that remain required.
+- [x] Enabled CI and CodeQL push analysis for `feat/**` branches.
+- [x] Updated README, changelog, progress, architecture, operations, OpenAPI, accessibility, and release-readiness documentation.
+
+### Eight enhancement commits
+- `8fe311fb9b42e40f56bdad7b7d59cd982334f369` — security: bound aggregate ingestion and API query resources.
+- `8323bd0d70463d0432313aaf5ee46c7987573046` — test: satisfy Ruff context-manager checks.
+- `ee1c9dfe9273f04739ed3333f0c1d2f2376457ef` — docs: specify aggregate data and API resource contracts.
+- `280acd3205e9d2908b04fd308485b96a2abd1774` — perf: add repeatable read-only API latency benchmark.
+- `f4b28985b2e211d0fef203a45dc5464f574c8359` — test: add static dashboard accessibility audit.
+- `4a8aa84afc058115bade1c56dccbe97f33ee2914` — test: satisfy Ruff accessibility audit check.
+- `c41ada83883d94cb5cdae825c4e91b7dbebd39e5` — docs: record validation status and release quality gates.
+- `51a6433cd98597ad82ce43f243ee827a779820b1` — security: run CodeQL on development branch pushes.
+
+### Final verified remote validation
+- [CI run 52444846171](https://github.com/ATULPANDEYIITR/AI_Crime_Intelligence_-_Prediction_Platform/actions/runs/52444846171) completed successfully on `51a6433`: Ruff, dependency audit, unit/API tests, ten-route performance smoke test, Python compilation including `scripts/`, static accessibility audit, JavaScript syntax checks, and Docker image build all passed.
+- [CodeQL run 52444846203](https://github.com/ATULPANDEYIITR/AI_Crime_Intelligence_-_Prediction_Platform/actions/runs/52444846203) completed successfully for both Python and JavaScript/TypeScript on the same head.
+- Draft PR #2 is open and mergeable against `feat/observability-provenance-quality-gates`; no merge was performed.
+
+### Explicit remaining limitations
+- The application remains a synthetic-data, aggregate-only, read-only demonstration. No database, authentication, RBAC, operational ingestion, individual-level analysis, or production public-safety workflow has been added.
+- The benchmark is in-process and single-request-at-a-time; it does not test concurrency, network performance, capacity, or a production SLA.
+- Static accessibility checks do not establish WCAG conformance; manual browser and assistive-technology testing remains.
+- Local checkout/startup and Docker runtime behavior were not executed in this environment.
+- Independent legal, privacy, model-risk, fairness, and community-impact review remains mandatory before any use beyond synthetic demonstration data.
+
+
+---
+
 # Progress log
 
 ## Status — 2026-12-24
