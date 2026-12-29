@@ -5,26 +5,498 @@
     "version": "1.1.0",
     "description": "Read-only API for synthetic zone-month aggregate analysis and non-punitive planning demonstrations. It does not identify people, predict individual criminality, or automate enforcement."
   },
-  "servers": [{"url": "/", "description": "Same-origin application server"}],
+  "servers": [
+    {
+      "url": "/",
+      "description": "Same-origin application server"
+    }
+  ],
   "paths": {
-    "/api/health": {"get": {"summary": "Service health", "responses": {"200": {"description": "Health status", "content": {"application/json": {"schema": {"type": "object", "required": ["status", "dataset", "latest_period"], "properties": {"status": {"const": "ok"}, "dataset": {"type": "string"}, "latest_period": {"type": "string"}}}}}}}}},
-    "/api/provenance": {"get": {"summary": "Dataset fingerprint and aggregate scope", "responses": {"200": {"description": "Dataset identity metadata", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Provenance"}}}}}}},
-    "/api/overview": {"get": {"summary": "Aggregate overview", "responses": {"200": {"description": "Overview", "content": {"application/json": {"schema": {"type": "object", "required": ["dataset", "latest_period", "latest_month_total", "zone_count", "months", "hotspots"], "additionalProperties": true}}}}}}},
-    "/api/hotspots": {"get": {"summary": "Relative zone-level aggregate metrics", "parameters": [{"name": "limit", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 50, "default": 20}}], "responses": {"200": {"description": "Ranked zone metrics", "content": {"application/json": {"schema": {"type": "object", "properties": {"hotspots": {"type": "array", "items": {"$ref": "#/components/schemas/Zone"}}}}}}}, "400": {"$ref": "#/components/responses/BadRequest"}}}},
-    "/api/forecast": {"get": {"summary": "Transparent baseline forecast", "parameters": [{"name": "horizon", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 6, "default": 3}}, {"name": "method", "in": "query", "schema": {"type": "string", "enum": ["auto", "last_observation", "trailing_3_month_mean", "trend_adjusted_mean"], "default": "auto"}}], "responses": {"200": {"description": "Aggregate forecast", "content": {"application/json": {"schema": {"type": "object", "required": ["based_on_period", "horizon", "selected_method", "forecasts", "disclaimer"], "additionalProperties": true}}}}, "400": {"$ref": "#/components/responses/BadRequest"}}}},
-    "/api/analytics": {"get": {"summary": "Rolling indicators, rates, concentration, and time series", "responses": {"200": {"description": "Analytics summary", "content": {"application/json": {"schema": {"type": "object", "additionalProperties": true}}}}}}},
-    "/api/model-evaluation": {"get": {"summary": "Expanding-window baseline comparison", "responses": {"200": {"description": "Baseline evaluation", "content": {"application/json": {"schema": {"type": "object", "required": ["available", "observations", "selected_method", "methods", "limitations"], "additionalProperties": true}}}}}}},
-    "/api/quality": {"get": {"summary": "Aggregate data-quality diagnostics", "responses": {"200": {"description": "Quality report", "content": {"application/json": {"schema": {"type": "object", "required": ["status", "record_count", "zone_count", "period_count", "coverage_pct", "checks"], "additionalProperties": true}}}}}}},
-    "/api/resource-plan": {"get": {"summary": "Non-punitive aggregate support-planning scenario", "parameters": [{"name": "units", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 500, "default": 20}}], "responses": {"200": {"description": "Planning allocation", "content": {"application/json": {"schema": {"type": "object", "required": ["units", "allocations", "guardrail"], "additionalProperties": true}}}}, "400": {"$ref": "#/components/responses/BadRequest"}}}},
-    "/api/export.csv": {"get": {"summary": "Aggregate CSV report", "parameters": [{"name": "report", "in": "query", "schema": {"type": "string", "enum": ["monthly", "zones", "forecast"], "default": "monthly"}}, {"name": "horizon", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 6, "default": 3}}], "responses": {"200": {"description": "CSV attachment", "content": {"text/csv": {"schema": {"type": "string"}}}}, "400": {"$ref": "#/components/responses/BadRequest"}}}}
+    "/api/health": {
+      "get": {
+        "summary": "Service health",
+        "responses": {
+          "200": {
+            "description": "Health status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "dataset",
+                    "latest_period"
+                  ],
+                  "properties": {
+                    "status": {
+                      "const": "ok"
+                    },
+                    "dataset": {
+                      "type": "string"
+                    },
+                    "latest_period": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/provenance": {
+      "get": {
+        "summary": "Dataset fingerprint and aggregate scope",
+        "responses": {
+          "200": {
+            "description": "Dataset identity metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Provenance"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/overview": {
+      "get": {
+        "summary": "Aggregate overview",
+        "responses": {
+          "200": {
+            "description": "Overview",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "dataset",
+                    "latest_period",
+                    "latest_month_total",
+                    "zone_count",
+                    "months",
+                    "hotspots"
+                  ],
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/hotspots": {
+      "get": {
+        "summary": "Relative zone-level aggregate metrics",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ranked zone metrics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "hotspots": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Zone"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      }
+    },
+    "/api/forecast": {
+      "get": {
+        "summary": "Transparent baseline forecast",
+        "parameters": [
+          {
+            "name": "horizon",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 6,
+              "default": 3
+            }
+          },
+          {
+            "name": "method",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "auto",
+                "last_observation",
+                "trailing_3_month_mean",
+                "trend_adjusted_mean"
+              ],
+              "default": "auto"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Aggregate forecast",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "based_on_period",
+                    "horizon",
+                    "selected_method",
+                    "forecasts",
+                    "disclaimer"
+                  ],
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      }
+    },
+    "/api/analytics": {
+      "get": {
+        "summary": "Rolling indicators, rates, concentration, and time series",
+        "responses": {
+          "200": {
+            "description": "Analytics summary",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/model-evaluation": {
+      "get": {
+        "summary": "Expanding-window baseline comparison",
+        "responses": {
+          "200": {
+            "description": "Baseline evaluation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "available",
+                    "observations",
+                    "selected_method",
+                    "methods",
+                    "limitations"
+                  ],
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/quality": {
+      "get": {
+        "summary": "Aggregate data-quality diagnostics",
+        "responses": {
+          "200": {
+            "description": "Quality report",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "record_count",
+                    "zone_count",
+                    "period_count",
+                    "coverage_pct",
+                    "checks"
+                  ],
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/resource-plan": {
+      "get": {
+        "summary": "Non-punitive aggregate support-planning scenario",
+        "parameters": [
+          {
+            "name": "units",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Planning allocation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "units",
+                    "allocations",
+                    "guardrail"
+                  ],
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      }
+    },
+    "/api/export.csv": {
+      "get": {
+        "summary": "Aggregate CSV report",
+        "parameters": [
+          {
+            "name": "report",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "monthly",
+                "zones",
+                "forecast"
+              ],
+              "default": "monthly"
+            }
+          },
+          {
+            "name": "horizon",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 6,
+              "default": 3
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CSV attachment",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      }
+    }
   },
   "components": {
     "schemas": {
-      "Zone": {"type": "object", "properties": {"zone_id": {"type": "string"}, "zone_name": {"type": "string"}, "recent_3_months": {"type": "integer"}, "recent_monthly_average": {"type": "number"}, "change_pct": {"type": "number"}, "rate_per_1000": {"type": "number"}, "risk_index": {"type": "integer", "minimum": 0, "maximum": 100}, "priority": {"type": "string", "enum": ["High", "Moderate", "Low"]}, "trend": {"type": "string", "enum": ["Rising", "Declining", "Stable"]}}},
-      "Provenance": {"type": "object", "required": ["schema_version", "dataset_class", "fingerprint", "observation_count", "zone_count", "period", "approved_fields", "path_disclosed"], "properties": {"schema_version": {"const": "zone-month-aggregate/v1"}, "dataset_class": {"type": "string", "enum": ["synthetic_demo", "configured_aggregate_csv"]}, "source_description": {"type": "string"}, "fingerprint": {"type": "object", "required": ["algorithm", "value"], "properties": {"algorithm": {"const": "sha256"}, "value": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}}, "file_size_bytes": {"type": "integer"}, "observation_count": {"type": "integer"}, "zone_count": {"type": "integer"}, "period": {"type": "object", "properties": {"first": {"type": ["string", "null"]}, "latest": {"type": ["string", "null"]}, "count": {"type": "integer"}}}, "approved_fields": {"type": "array", "items": {"type": "string"}}, "path_disclosed": {"const": false}, "limitations": {"type": "string"}}},
-      "Error": {"type": "object", "required": ["error"], "properties": {"error": {"type": "string"}}}
+      "Zone": {
+        "type": "object",
+        "properties": {
+          "zone_id": {
+            "type": "string"
+          },
+          "zone_name": {
+            "type": "string"
+          },
+          "recent_3_months": {
+            "type": "integer"
+          },
+          "recent_monthly_average": {
+            "type": "number"
+          },
+          "change_pct": {
+            "type": "number"
+          },
+          "rate_per_1000": {
+            "type": "number"
+          },
+          "risk_index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "High",
+              "Moderate",
+              "Low"
+            ]
+          },
+          "trend": {
+            "type": "string",
+            "enum": [
+              "Rising",
+              "Declining",
+              "Stable"
+            ]
+          }
+        }
+      },
+      "Provenance": {
+        "type": "object",
+        "required": [
+          "schema_version",
+          "dataset_class",
+          "fingerprint",
+          "observation_count",
+          "zone_count",
+          "period",
+          "approved_fields",
+          "path_disclosed"
+        ],
+        "properties": {
+          "schema_version": {
+            "const": "zone-month-aggregate/v1"
+          },
+          "dataset_class": {
+            "type": "string",
+            "enum": [
+              "synthetic_demo",
+              "configured_aggregate_csv"
+            ]
+          },
+          "source_description": {
+            "type": "string"
+          },
+          "fingerprint": {
+            "type": "object",
+            "required": [
+              "algorithm",
+              "value"
+            ],
+            "properties": {
+              "algorithm": {
+                "const": "sha256"
+              },
+              "value": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          },
+          "file_size_bytes": {
+            "type": "integer"
+          },
+          "observation_count": {
+            "type": "integer"
+          },
+          "zone_count": {
+            "type": "integer"
+          },
+          "period": {
+            "type": "object",
+            "properties": {
+              "first": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "latest": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "count": {
+                "type": "integer"
+              }
+            }
+          },
+          "approved_fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "path_disclosed": {
+            "const": false
+          },
+          "limitations": {
+            "type": "string"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        }
+      }
     },
-    "responses": {"BadRequest": {"description": "Invalid query parameter", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}}
+    "responses": {
+      "BadRequest": {
+        "description": "Invalid query parameter",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    }
+  },
+  "x-runtime-limits": {
+    "query_string_max_characters": 2048,
+    "aggregate_csv_max_file_size_bytes": 33554432,
+    "aggregate_csv_max_data_rows": 120000,
+    "aggregate_csv_max_distinct_zones": 5000,
+    "aggregate_csv_max_consecutive_months": 240,
+    "note": "Limits are enforced by the current demonstration server; they do not authorize operational data use."
   }
 }
-

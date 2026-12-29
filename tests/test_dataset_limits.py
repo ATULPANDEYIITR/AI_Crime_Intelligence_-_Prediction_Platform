@@ -9,7 +9,17 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from app import DatasetError, create_app, load_data
+from app import (
+    FIELDS,
+    MAX_DATASET_BYTES,
+    MAX_DATASET_MONTHS,
+    MAX_DATASET_ROWS,
+    MAX_DATASET_ZONES,
+    MAX_QUERY_STRING_LENGTH,
+    DatasetError,
+    create_app,
+    load_data,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 HEADERS = ["month", "zone_id", "zone_name", "incidents", "area_sq_km", "population_1000"]
@@ -67,6 +77,21 @@ class DatasetLimitTests(unittest.TestCase):
                 path = self.write_dataset("\n".join(mutated) + "\n")
                 with self.assertRaisesRegex(DatasetError, "non-negative whole number"):
                     load_data(path)
+
+
+    def test_machine_readable_contract_matches_runtime_limits(self):
+        contract = json.loads(
+            (ROOT / "docs" / "data_contract.schema.json").read_text(encoding="utf-8")
+        )
+        limits = contract["x-contract"]
+        self.assertEqual(set(contract["required"]), FIELDS)
+        self.assertFalse(contract["additionalProperties"])
+        self.assertEqual(limits["schema_version"], "zone-month-aggregate/v1")
+        self.assertEqual(limits["max_file_size_bytes"], MAX_DATASET_BYTES)
+        self.assertEqual(limits["max_data_rows"], MAX_DATASET_ROWS)
+        self.assertEqual(limits["max_distinct_zones"], MAX_DATASET_ZONES)
+        self.assertEqual(limits["max_consecutive_months"], MAX_DATASET_MONTHS)
+        self.assertEqual(MAX_QUERY_STRING_LENGTH, 2_048)
 
     def test_query_string_budget_returns_414(self):
         app = create_app(load_data(ROOT / "data" / "demo_aggregates.csv"))

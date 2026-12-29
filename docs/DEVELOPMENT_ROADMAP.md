@@ -20,11 +20,11 @@ This project remains a synthetic-data, aggregate-only, read-only demonstration. 
 | R12 | CI security | CodeQL for Python and browser JavaScript | P1 | Implemented |
 | R13 | Dependency hygiene | Scheduled Dependabot updates for Python and Actions | P1 | Implemented |
 | R14 | Data engineering | Dataset validation CLI with JSON output and automation-friendly exit codes | P1 | Implemented |
-| R15 | Data contracts | Schema evolution and compatibility tests | P1 | Planned |
-| R16 | Testing | Property-based and mutation-oriented CSV tests | P1 | Planned |
+| R15 | Data contracts | Versioned machine-readable aggregate CSV schema and runtime compatibility checks | P1 | Implemented |
+| R16 | Testing | Mutation-oriented CSV validation and resource-limit regression tests | P1 | Implemented |
 | R17 | Testing | Browser accessibility and keyboard tests | P1 | Planned |
 | R18 | Performance | Repeatable API latency and memory benchmarks | P2 | Planned |
-| R19 | Reliability | Request/response size and execution budgets | P2 | Planned |
+| R19 | Reliability | Dataset and API query resource budgets | P2 | Implemented |
 | R20 | Deployment | Image provenance and SBOM generation | P2 | Planned |
 | R21 | Operations | External metrics and alerting after host selection | P2 | Gated |
 | R22 | Security | Managed identity and role permissions | P2 | Gated |
