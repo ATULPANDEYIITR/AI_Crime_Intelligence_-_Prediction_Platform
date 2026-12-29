@@ -66,9 +66,8 @@ class DashboardAccessibilityParser(HTMLParser):
             if tag == "input" and values.get("type", "").lower() == "hidden":
                 return
             self.controls.append(values)
-            if self.label_depth:
-                if element_id:
-                    self.nested_label_controls.add(element_id)
+            if self.label_depth and element_id:
+                self.nested_label_controls.add(element_id)
         elif tag == "button":
             record: dict[str, object] = {"attrs": values, "text": []}
             self.buttons.append(record)
