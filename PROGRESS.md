@@ -1,3 +1,48 @@
+## Status — 2026-12-29 (stacked quality and reliability development)
+
+### Remote branch and review boundary
+- Development branch: `feat/data-contract-runtime-budgets`.
+- Branch base: `feat/observability-provenance-quality-gates` at `c5e24fc838cda5f8e53b6925ea36bee95afb1160`.
+- The original observability/provenance draft PR #1 remains open, draft, and unmerged. This branch is stacked on that work and does not change `main` or PR #1.
+- The connected GitHub account has admin, maintain, and push permissions. Changes were written using GitHub's Git data/contents APIs with fast-forward ref updates; no force-push was used.
+- The available execution context did not expose a local checkout or uncommitted working-tree status. Validation is therefore performed by GitHub Actions after the remote commits, not by claiming local test execution.
+
+### Delivered on this branch
+- [x] Bound aggregate CSV file size to 32 MiB, data rows to 120,000, distinct zones to 5,000, and monthly history to 240 periods.
+- [x] Enforced ASCII non-negative whole-number notation for incident counts.
+- [x] Bound API query strings to 2,048 characters and return HTTP 414 when exceeded.
+- [x] Published a versioned JSON Schema data contract for the six approved zone-month aggregate fields.
+- [x] Added runtime/resource limit and contract consistency regression tests.
+- [x] Added a standard-library in-process benchmark covering ten read-only API routes, with p50/p95/max latency and response-size output.
+- [x] Added a 500 ms per-route p95 smoke budget to CI; this is not a production capacity or network service-level guarantee.
+- [x] Added a static semantic accessibility audit for landmarks, skip navigation, headings, labels, button names, chart descriptions, image alt attributes, and duplicate IDs.
+- [x] Documented the limits of the static audit and the manual keyboard, contrast, zoom, browser, and assistive-technology verification still required.
+- [x] Enabled CI push validation for `feat/**` branches.
+- [x] Updated README, changelog, architecture, operations, API contract, and roadmap documentation.
+
+### Branch commits
+- `8fe311fb9b42e40f56bdad7b7d59cd982334f369` — security: bound aggregate ingestion and API query resources.
+- `8323bd0d70463d0432313aaf5ee46c7987573046` — test: satisfy Ruff context-manager checks.
+- `ee1c9dfe9273f04739ed3333f0c1d2f2376457ef` — docs: specify aggregate data and API resource contracts.
+- `280acd3205e9d2908b04fd308485b96a2abd1774` — perf: add repeatable read-only API latency benchmark.
+- `f4b28985b2e211d0fef203a45dc5464f574c8359` — test: add static dashboard accessibility audit.
+- `4a8aa84afc058115bade1c56dccbe97f33ee2914` — test: satisfy Ruff accessibility audit check.
+
+### Remote validation evidence
+- CI run 52444023080 passed on the Ruff-corrected dataset-limit test revision.
+- CI run 52444114717 passed on the aggregate data/API contract revision.
+- CI run 52444215375 passed on the API performance benchmark revision, including Ruff, dependency audit, unit/API tests, benchmark, compilation, JavaScript syntax, and Docker build.
+- CI run 52444416343 on the initial accessibility-audit revision had a Ruff SIM102 failure; its Docker image build passed. The single nested-condition style issue was corrected in commit `4a8aa84`. A complete rerun of the corrected head is required before marking the accessibility milestone validated.
+
+### Explicit remaining limitations
+- The application remains a synthetic-data, aggregate-only, read-only demonstration. No database, authentication, RBAC, operational ingestion, individual-level analysis, or production public-safety workflow has been added.
+- The benchmark is in-process and single-request-at-a-time; it does not test concurrency, network performance, capacity, or a production SLA.
+- Static accessibility checks do not establish WCAG conformance; manual browser and assistive-technology testing remains.
+- Local checkout/startup and Docker runtime behavior were not executed in this environment.
+- Independent legal, privacy, model-risk, fairness, and community-impact review remains mandatory before any use beyond synthetic demonstration data.
+
+---
+
 # Progress log
 
 ## Status — 2026-12-24

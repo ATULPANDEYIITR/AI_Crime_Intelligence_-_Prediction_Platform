@@ -17,6 +17,10 @@ The bundled dataset is synthetic and the API is read-only. Software CI is not ev
 - [ ] Fresh-checkout startup and health endpoint verified.
 - [ ] Target-host container behavior verified.
 - [ ] OpenAPI contract matches runtime.
+- [ ] Aggregate file-size, row-count, zone-count, history, numeric-format, and request query-size boundaries verified.
+- [ ] API latency smoke benchmark passes its configured regression budget.
+- [ ] Static semantic accessibility audit passes.
+- [ ] Manual keyboard, focus, zoom, contrast, and assistive-technology review completed.
 - [ ] Release notes and version metadata updated.
 
 ## Data and model governance

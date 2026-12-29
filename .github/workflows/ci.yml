@@ -41,7 +41,7 @@ jobs:
       - name: Benchmark read-only API latency
         run: python -m scripts.benchmark_api --iterations 20 --warmup 2 --max-p95-ms 500
       - name: Compile Python modules
-        run: python -m compileall -q app.py analytics.py observability.py provenance.py tests
+        run: python -m compileall -q app.py analytics.py observability.py provenance.py scripts tests
       - name: Audit dashboard accessibility structure
         run: python -m scripts.audit_accessibility
       - name: Check browser JavaScript syntax
