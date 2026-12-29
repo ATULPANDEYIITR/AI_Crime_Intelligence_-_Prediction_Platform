@@ -60,3 +60,7 @@ The app reads APP_HOST, APP_PORT, and CRIME_DATA_PATH. The bundled data is synth
 
 ## Backup and recovery
 There is no database or mutable application state. Back up only reviewed configuration and approved aggregate source files using protected host backup controls. A Docker image or hash is not a backup. Test recovery before hosted release.
+
+## Performance regression check
+
+Run `python -m scripts.benchmark_api --iterations 30 --warmup 3 --max-p95-ms 500` to measure ten read-only routes using the bundled synthetic dataset. The tool reports per-route p50/p95/max latency and response bytes. The threshold is a CI smoke budget, not an operational service-level objective. Use a controlled load-testing environment before making concurrency or capacity claims.

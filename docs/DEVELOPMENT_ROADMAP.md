@@ -23,7 +23,7 @@ This project remains a synthetic-data, aggregate-only, read-only demonstration. 
 | R15 | Data contracts | Versioned machine-readable aggregate CSV schema and runtime compatibility checks | P1 | Implemented |
 | R16 | Testing | Mutation-oriented CSV validation and resource-limit regression tests | P1 | Implemented |
 | R17 | Testing | Browser accessibility and keyboard tests | P1 | Planned |
-| R18 | Performance | Repeatable API latency and memory benchmarks | P2 | Planned |
+| R18 | Performance | Repeatable in-process API latency and response-size smoke benchmark | P2 | Implemented |
 | R19 | Reliability | Dataset and API query resource budgets | P2 | Implemented |
 | R20 | Deployment | Image provenance and SBOM generation | P2 | Planned |
 | R21 | Operations | External metrics and alerting after host selection | P2 | Gated |

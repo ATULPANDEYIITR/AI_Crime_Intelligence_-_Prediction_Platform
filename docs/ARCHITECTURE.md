@@ -66,3 +66,5 @@ This version does not include a database, ingestion pipeline, cache, tenant mode
 ## Resource budgets
 
 The aggregate CSV loader rejects inputs larger than 32 MiB, 120,000 data rows, 5,000 distinct zones, or 240 consecutive monthly periods. It requires an exact six-column aggregate schema and non-negative ASCII integer incident counts. The WSGI API rejects query strings longer than 2,048 characters before parsing. These ceilings limit accidental or abusive resource consumption; they are not a capacity guarantee for a hosted service.
+
+`scripts/benchmark_api.py` runs repeatable in-process WSGI latency checks across the read-only endpoints. It adds no runtime dependency and is intentionally not presented as a network or concurrency benchmark.

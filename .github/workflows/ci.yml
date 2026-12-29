@@ -38,6 +38,8 @@ jobs:
         run: pip-audit -r requirements.txt
       - name: Run unit and API tests
         run: python -m unittest discover -v
+      - name: Benchmark read-only API latency
+        run: python -m scripts.benchmark_api --iterations 20 --warmup 2 --max-p95-ms 500
       - name: Compile Python modules
         run: python -m compileall -q app.py analytics.py observability.py provenance.py tests
       - name: Check browser JavaScript syntax

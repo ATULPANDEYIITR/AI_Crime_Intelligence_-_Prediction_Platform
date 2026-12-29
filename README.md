@@ -36,6 +36,7 @@ Open http://127.0.0.1:8000.
 Run all checks:
 
     python -m unittest discover -v
+    python -m scripts.benchmark_api --iterations 30 --warmup 3 --max-p95-ms 500
     python -m compileall -q app.py analytics.py tests
     node --check static/app.js
 
@@ -117,6 +118,10 @@ A custom CSV must contain exactly: month, zone_id, zone_name, incidents, area_sq
 The browser loads same-origin HTML, CSS, and JavaScript modules and calls a Python WSGI service. app.py validates input, exposes read-only endpoints, and serves static files. analytics.py implements time-series diagnostics, baseline backtesting, forecast selection, rates, concentration, and data-quality summaries. Analytics are computed in memory from the validated CSV.
 
 See `docs/ARCHITECTURE.md`, `docs/MODEL_CARD.md`, `docs/DATA_DICTIONARY.md`, `docs/THREAT_MODEL.md`, `docs/OPERATIONS.md`, `docs/RELEASE_READINESS.md`, `docs/DEVELOPMENT_ROADMAP.md`, and `docs/openapi.json`.
+
+## Performance smoke test
+
+The standard-library benchmark exercises ten representative read-only API routes in-process and reports p50, p95, maximum latency, and response size. CI enforces a conservative 500 ms p95 smoke budget per route. This is a regression check only; it is not a production capacity or network-latency claim.
 
 ## Docker deployment
 
