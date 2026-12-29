@@ -30,6 +30,11 @@ ROOT = Path(__file__).resolve().parent
 DATA_PATH = Path(os.getenv("CRIME_DATA_PATH") or ROOT / "data" / "demo_aggregates.csv")
 STATIC = ROOT / "static"
 FIELDS = {"month", "zone_id", "zone_name", "incidents", "area_sq_km", "population_1000"}
+MAX_DATASET_BYTES = 32 * 1024 * 1024
+MAX_DATASET_ROWS = 120_000
+MAX_DATASET_ZONES = 5_000
+MAX_DATASET_MONTHS = 240
+MAX_QUERY_STRING_LENGTH = 2_048
 LOG = logging.getLogger("crime_intelligence")
 SECURITY_HEADERS = [
     ("X-Content-Type-Options", "nosniff"),
@@ -53,6 +58,12 @@ def load_data(path: str | Path = DATA_PATH) -> list[dict]:
     source = Path(path)
     if not source.is_file():
         raise DatasetError("Aggregate dataset was not found.")
+    try:
+        source_size = source.stat().st_size
+    except OSError as exc:
+        raise DatasetError("Aggregate dataset could not be read.") from exc
+    if source_size > MAX_DATASET_BYTES:
+        raise DatasetError("Aggregate dataset exceeds the 32 MiB file-size limit.")
     records, seen, metadata = [], set(), {}
     with source.open("r", encoding="utf-8-sig", newline="") as handle:
         reader = csv.DictReader(handle)
@@ -60,6 +71,8 @@ def load_data(path: str | Path = DATA_PATH) -> list[dict]:
         if len(headers) != len(FIELDS) or set(headers) != FIELDS:
             raise DatasetError("CSV columns must exactly match the approved aggregate schema.")
         for line, row in enumerate(reader, 2):
+            if line - 1 > MAX_DATASET_ROWS:
+                raise DatasetError("Aggregate dataset exceeds the 120,000-row limit.")
             if None in row or any(value is None for value in row.values()):
                 raise DatasetError(f"Line {line}: row does not match the approved column count.")
             month, zone_id, zone_name = row["month"].strip(), row["zone_id"].strip(), row["zone_name"].strip()
@@ -69,8 +82,11 @@ def load_data(path: str | Path = DATA_PATH) -> list[dict]:
                 datetime.strptime(month, "%Y-%m")
             except ValueError as exc:
                 raise DatasetError(f"Line {line}: month is not a valid calendar month.") from exc
+            raw_incidents = row["incidents"].strip()
+            if not re.fullmatch(r"[0-9]{1,12}", raw_incidents):
+                raise DatasetError(f"Line {line}: incident count must be a non-negative whole number.")
             try:
-                incidents = int(row["incidents"])
+                incidents = int(raw_incidents)
                 area = float(row["area_sq_km"])
                 population = float(row["population_1000"])
             except ValueError as exc:
@@ -86,10 +102,14 @@ def load_data(path: str | Path = DATA_PATH) -> list[dict]:
             details = (zone_name, area, population)
             if zone_id in metadata and metadata[zone_id] != details:
                 raise DatasetError(f"Line {line}: zone metadata must remain stable.")
+            if zone_id not in metadata and len(metadata) >= MAX_DATASET_ZONES:
+                raise DatasetError("Aggregate dataset exceeds the 5,000-zone limit.")
             metadata[zone_id] = details
             records.append({"month": month, "zone_id": zone_id, "zone_name": zone_name,
                             "incidents": incidents, "area_sq_km": area, "population_1000": population})
     months = sorted({row["month"] for row in records})
+    if len(months) > MAX_DATASET_MONTHS:
+        raise DatasetError("Aggregate dataset exceeds the 240-month history limit.")
     serials = [int(value[:4]) * 12 + int(value[5:]) for value in months]
     if any(right - left != 1 for left, right in pairwise(serials)):
         raise DatasetError("Monthly observations must be consecutive with no gaps.")
@@ -249,8 +269,11 @@ def create_app(records: list[dict] | None = None):
         if environ.get("REQUEST_METHOD", "GET").upper() != "GET":
             return json_response(start_response, "405 Method Not Allowed", {"error": "Only GET is supported."})
         path = environ.get("PATH_INFO", "/")
+        raw_query = environ.get("QUERY_STRING", "")
+        if len(raw_query) > MAX_QUERY_STRING_LENGTH:
+            return json_response(start_response, "414 URI Too Long", {"error": "Query string exceeds the 2,048-character limit."})
         try:
-            query = parse_qs(environ.get("QUERY_STRING", ""), keep_blank_values=True, max_num_fields=16)
+            query = parse_qs(raw_query, keep_blank_values=True, max_num_fields=16)
         except ValueError:
             return json_response(start_response, "400 Bad Request", {"error": "Too many query parameters."})
         try:
